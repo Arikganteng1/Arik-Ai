@@ -1,991 +1,670 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Katalog Prompt — Riexx</title>
+  <title>Katalog Prompt — Arik AI</title>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0d0f12;
-      color: #f3f4f6;
+    :root {
+      --bg: #09090b;
+      --panel: #111114;
+      --card: #141418;
+      --border: #27272a;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --accent: #ffffff;
+      --accent-text: #09090b;
     }
 
-    header {
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, textarea, input { font: inherit; }
+
+    /* Header */
+    .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 40;
+      background: rgba(9, 9, 11, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 12px 16px;
-      background: rgba(13, 15, 18, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid #222732;
+      flex-wrap: wrap;
     }
-    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
     .icon-btn {
-      background: #16191f;
-      color: #f3f4f6;
-      border: 1px solid #2a303d;
-      border-radius: 9px;
-      padding: 7px 11px;
-      font-size: 14px;
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
       cursor: pointer;
     }
-    .brand { font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-    .badge {
-      font-size: 11px;
-      padding: 5px 10px;
+    .brand-title {
+      font-weight: 700;
+      font-size: 16px;
+      line-height: 1.15;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
       border-radius: 999px;
-      background: #191d26;
-      border: 1px solid #2c3342;
-      color: #d1d5db;
-    }
-    .btn-primary {
-      background: #ffffff;
-      color: #0d0f12;
-      border: 0;
-      border-radius: 9px;
-      padding: 8px 13px;
+      padding: 7px 13px;
       font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill-btn.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
       font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
     }
-    .btn-ghost {
-      background: transparent;
+    .badge-admin {
+      background: #1f2937;
       color: #e5e7eb;
-      border: 1px solid #2e3544;
-      border-radius: 9px;
-      padding: 8px 11px;
-      font-size: 13px;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      border: 1px solid #374151;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
     }
 
-    /* Channel Gate */
-    .channel-gate {
-      max-width: 540px;
-      margin: 28px auto;
-      padding: 22px;
-      background: #141820;
-      border: 1px solid #283040;
-      border-radius: 16px;
+    /* Drawer */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 60;
     }
-    .channel-gate.hidden { display: none; }
-    .channel-gate h1 { margin: 0 0 8px; font-size: 20px; }
-    .channel-gate p { margin: 0 0 16px; font-size: 13px; color: #9ca3af; line-height: 1.55; }
-    .gate-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-    .gate-actions .btn-primary,
-    .gate-actions .btn-ghost { flex: 1; min-width: 170px; padding: 11px 14px; }
-
-    /* Auth Lock Notice */
-    .auth-gate {
-      max-width: 480px;
-      margin: 28px auto;
-      padding: 22px;
-      background: #141820;
-      border: 1px solid #283040;
-      border-radius: 16px;
-      text-align: center;
-    }
-    .auth-gate.hidden { display: none; }
-    .auth-gate h2 { margin: 0 0 8px; font-size: 19px; }
-    .auth-gate p { margin: 0 0 16px; font-size: 13px; color: #9ca3af; line-height: 1.55; }
-
-    .layout { display: flex; min-height: calc(100vh - 59px); }
-    .layout.hidden { display: none; }
-    aside {
-      width: 230px;
-      flex-shrink: 0;
-      background: #111419;
-      border-right: 1px solid #222732;
-      padding: 16px;
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      width: 280px;
+      max-width: 85vw;
+      height: 100%;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
-    .nav-item {
+    .drawer-item {
+      width: 100%;
       text-align: left;
-      width: 100%;
-      padding: 10px 12px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
       border-radius: 10px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: #cbd5e1;
-      font-size: 14px;
+      padding: 11px 13px;
       cursor: pointer;
-      text-decoration: none;
-      display: block;
+      font-size: 14px;
     }
-    .nav-item.active,
-    .nav-item:hover {
-      background: #191e27;
-      border-color: #2b3241;
-      color: #ffffff;
-    }
-    .account-box {
-      margin-top: auto;
-      padding: 12px;
-      border-radius: 12px;
-      background: #161a22;
-      border: 1px solid #252b38;
-      font-size: 12px;
-      color: #9ca3af;
-      line-height: 1.5;
+    .drawer-item.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 600;
     }
 
-    main { flex: 1; padding: 16px; max-width: 1200px; width: 100%; margin: 0 auto; }
+    /* Container */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 18px 16px 56px;
+    }
 
-    /* Hero Video 16:9 */
-    .hero-video-wrap {
+    /* Hero */
+    .hero {
       position: relative;
-      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      background: #0d0d10;
       aspect-ratio: 16 / 9;
+      max-height: 430px;
+      width: 100%;
+    }
+    .hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: contrast(1.06) brightness(0.86);
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(9, 9, 11, 0.92), rgba(9, 9, 11, 0.15) 55%, transparent);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px;
+      gap: 4px;
+    }
+    .hero-kicker {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .hero-title {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    /* Filters */
+    .filters {
+      display: flex;
+      gap: 8px;
+      margin: 16px 0;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (min-width: 768px) {
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 14px;
       overflow: hidden;
-      border: 1px solid #262b35;
-      background: #111419;
-      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
     }
-    .hero-video-wrap video {
+    .card-thumb {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      background: #18181b;
+    }
+    .card-thumb img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
-    .hero-video-caption {
+    .card-tag {
       position: absolute;
-      left: 12px;
-      bottom: 12px;
-      background: rgba(13, 15, 18, 0.78);
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 6px 10px;
-      border-radius: 9px;
+      top: 10px;
+      left: 10px;
+      background: rgba(9, 9, 11, 0.82);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .card-body {
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 10px;
+      flex: 1;
     }
-    .hero-video-caption span {
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #9ca3af;
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
     }
-    .hero-video-caption strong {
-      font-size: 13px;
-      color: #ffffff;
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: auto;
     }
-
-    .filter-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-    .chip {
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid #2a3140;
-      background: #141820;
-      color: #cbd5e1;
+    .btn-light {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 0;
+      border-radius: 8px;
+      padding: 8px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
-    .chip.active { background: #ffffff; color: #0d0f12; border-color: #ffffff; }
-
-    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    @media (min-width: 640px) {
-      .grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
-    }
-    .card {
-      background: #16191f;
-      border: 1px solid #262b35;
-      border-radius: 14px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-    .thumb-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 3 / 4;
-      background: #1b2029;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .thumb-placeholder { color: #6b7280; font-size: 12px; text-align: center; padding: 12px; }
-    .cat-tag {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      background: rgba(13, 15, 18, 0.78);
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #f3f4f6;
-      font-size: 10px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 4px 8px;
-      border-radius: 6px;
-    }
-    .body { padding: 11px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
-    .title {
-      font-size: 14px;
-      font-weight: 700;
-      margin: 0;
-      color: #ffffff;
-      line-height: 1.3;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .card-actions { margin-top: auto; display: flex; gap: 6px; }
-    .card-actions .btn-primary { flex: 1; padding: 8px 10px; font-size: 12px; }
-    .card-actions .btn-ghost { padding: 8px 10px; font-size: 12px; }
-
-    .panel { display: none; }
-    .panel.active { display: block; }
-    .form-panel {
-      background: #16191f;
-      border: 1px solid #262b35;
-      border-radius: 14px;
-      padding: 18px;
-      max-width: 540px;
-    }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 12px; color: #9ca3af; margin-bottom: 6px; }
-    .field input,
-    .field select,
-    .field textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 9px;
-      border: 1px solid #2d3444;
-      background: #0e1116;
-      color: #f3f4f6;
-      font-size: 14px;
-    }
-    .field textarea { min-height: 110px; resize: vertical; }
-    .url-box {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 10px;
-      background: #0e1116;
-      border: 1px solid #2a3140;
-      display: none;
-    }
-    .url-box.show { display: block; }
-    .url-preview {
-      width: 100%;
-      max-height: 220px;
-      object-fit: cover;
+    .btn-dark {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
       border-radius: 8px;
-      margin-bottom: 10px;
-      display: block;
+      padding: 8px;
+      font-size: 13px;
+      cursor: pointer;
     }
 
+    /* Modals */
     .modal-backdrop {
+      display: none;
       position: fixed;
       inset: 0;
-      z-index: 50;
-      background: rgba(0, 0, 0, 0.74);
-      display: none;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 80;
+      padding: 16px;
+      overflow: auto;
+    }
+    .modal-backdrop.open {
+      display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
     }
-    .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 420px;
-      max-height: 85vh;
-      overflow-y: auto;
-      background: #141820;
-      border: 1px solid #2a3140;
+      max-width: 540px;
+      background: var(--panel);
+      border: 1px solid var(--border);
       border-radius: 16px;
       padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
-    .modal-prompt-text {
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .field-label {
+      font-size: 12px;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 6px;
+    }
+    .textarea, .input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .result-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
       font-size: 13px;
-      line-height: 1.55;
-      color: #d1d5db;
       white-space: pre-wrap;
-      background: #0d0f12;
-      border: 1px solid #252b38;
-      border-radius: 10px;
-      padding: 12px;
-      margin: 12px 0;
+      min-height: 92px;
+      color: #e4e4e7;
     }
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-    .tab {
-      flex: 1;
-      padding: 9px;
-      border-radius: 9px;
-      border: 1px solid #2a3140;
-      background: #0e1116;
-      color: #9ca3af;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .tab.active { background: #ffffff; color: #0d0f12; border-color: #ffffff; }
-    .msg { margin-top: 10px; font-size: 13px; color: #fbbf24; min-height: 18px; word-break: break-word; }
-    .error {
-      color: #f87171;
-      background: #1f1416;
-      border: 1px solid #451a1d;
-      padding: 12px;
-      border-radius: 10px;
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 8px 16px;
+      border-radius: 999px;
       font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
     }
-
-    @media (max-width: 780px) {
-      aside {
-        position: fixed;
-        top: 59px;
-        left: -250px;
-        bottom: 0;
-        z-index: 30;
-        transition: left 0.2s ease;
-      }
-      aside.open { left: 0; }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand-wrap">
-      <button id="menuBtn" class="icon-btn" type="button">☰</button>
-      <div class="brand">Katalog Prompt</div>
-    </div>
-    <div class="header-actions">
-      <a class="btn-ghost" href="https://whatsapp.com/channel/0029VbEAb3pHFxP66oemAZ2H" target="_blank" rel="noopener noreferrer">Saluran WA</a>
-      <span id="userBadge" class="badge" style="display:none;">MEMBER</span>
-      <button id="openAuthBtn" class="btn-primary" type="button">Login</button>
-      <button id="logoutBtn" class="btn-ghost" type="button" style="display:none;">Keluar</button>
+  <!-- Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <button id="btnDrawer" class="icon-btn" type="button" aria-label="Buka menu">≡</button>
+        <div class="brand-title">Katalog<br />Prompt</div>
+      </div>
+
+      <div class="nav-actions">
+        <button id="btnOpenAiTop" class="pill-btn primary" type="button">AI Generator</button>
+        <a class="pill-btn" href="https://whatsapp.com/channel" target="_blank" rel="noopener">Saluran WA</a>
+        <span id="roleBadge" class="badge-admin">ADMIN</span>
+        <button id="btnLogout" class="pill-btn" type="button">Keluar</button>
+      </div>
     </div>
   </header>
 
-  <section id="channelGate" class="channel-gate">
-    <span class="badge" style="margin-bottom:10px;display:inline-block;">Langkah Awal</span>
-    <h1>Gabung Saluran WhatsApp Dulu</h1>
-    <p>Untuk update prompt terbaru, info rilis, dan akses katalog, ikuti saluran WhatsApp resmi terlebih dahulu lalu lanjutkan ke login akun.</p>
-    <div class="gate-actions">
-      <a id="joinChannelBtn" class="btn-primary" href="https://whatsapp.com/channel/0029VbEAb3pHFxP66oemAZ2H" target="_blank" rel="noopener noreferrer">Gabung Saluran</a>
-      <button id="continueCatalogBtn" class="btn-ghost" type="button">Sudah Gabung → Login</button>
-    </div>
-  </section>
-
-  <section id="authGate" class="auth-gate hidden">
-    <span class="badge" style="margin-bottom:10px;display:inline-block;">Khusus Akun Terdaftar</span>
-    <h2>Login Diperlukan</h2>
-    <p>Akses tamu dinonaktifkan. Silakan login menggunakan akun Supabase Anda untuk membuka katalog prompt.</p>
-    <button id="authGateLoginBtn" class="btn-primary" type="button" style="width:100%;">Masuk Akun</button>
-  </section>
-
-  <div id="appLayout" class="layout hidden">
-    <aside id="sidebar">
-      <button class="nav-item active" data-view="listView" type="button">Katalog Prompt</button>
-      <button id="navUploadBtn" class="nav-item" data-view="uploadView" type="button" style="display:none;">Photo to URL</button>
-      <button id="navAddBtn" class="nav-item" data-view="addView" type="button" style="display:none;">Tambah Prompt</button>
-      <button class="nav-item" data-view="accountView" type="button">Akun & UID</button>
-      <a class="nav-item" href="https://whatsapp.com/channel/0029VbEAb3pHFxP66oemAZ2H" target="_blank" rel="noopener noreferrer">Saluran WhatsApp ↗</a>
-
-      <div class="account-box">
-        <div><strong>Role:</strong> <span id="sideLevel">-</span></div>
-        <div><strong>UID:</strong> <span id="sideUid">-</span></div>
+  <!-- Sidebar Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop">
+    <aside class="drawer" role="dialog" aria-label="Menu Navigasi">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <strong>Menu</strong>
+        <button id="btnCloseDrawer" class="icon-btn" type="button">✕</button>
       </div>
+      <button id="btnOpenAiDrawer" class="drawer-item primary" type="button">AI Generator</button>
+      <button class="drawer-item" type="button" data-filter="all">Katalog Prompt (Semua)</button>
+      <button class="drawer-item" type="button" data-filter="cowok">Kategori Cowok</button>
+      <button class="drawer-item" type="button" data-filter="cewek">Kategori Cewek</button>
+      <button id="btnAccountInfo" class="drawer-item" type="button">Akun &amp; Kredit</button>
     </aside>
-
-    <main>
-      <section id="listView" class="panel active">
-        <div class="hero-video-wrap">
-          <video
-            id="heroVideo"
-            src="https://prwgrhozkutuxjrhbvgt.supabase.co/storage/v1/object/public/prompts/ssstik.io_1798288626040.mp4"
-            autoplay
-            muted
-            loop
-            playsinline
-            controls
-          ></video>
-          <div class="hero-video-caption">
-            <span>Featured Preview</span>
-            <strong>Dark Fantasy Motion</strong>
-          </div>
-        </div>
-
-        <div class="filter-bar">
-          <button class="chip active" data-filter="all" type="button">Semua</button>
-          <button class="chip" data-filter="cowok" type="button">Cowok</button>
-          <button class="chip" data-filter="cewek" type="button">Cewek</button>
-        </div>
-        <div id="list" class="grid">
-          <p class="badge">Memuat katalog...</p>
-        </div>
-      </section>
-
-      <section id="uploadView" class="panel form-panel">
-        <h2 style="margin:0 0 14px;font-size:19px;">Photo to URL</h2>
-        <form id="uploadForm">
-          <div class="field">
-            <label>Pilih Foto (JPG / PNG / WEBP)</label>
-            <input id="photoFileInput" type="file" accept="image/*" required />
-          </div>
-          <button id="uploadBtn" class="btn-primary" type="submit" style="width:100%;">Upload & Buat URL</button>
-          <div id="uploadMsg" class="msg"></div>
-        </form>
-
-        <div id="urlResultBox" class="url-box">
-          <img id="urlPreviewImg" class="url-preview" alt="Preview hasil upload" />
-          <div class="field" style="margin-bottom:8px;">
-            <label>Public URL</label>
-            <input id="uploadedUrlInput" type="text" readonly />
-          </div>
-          <div style="display:flex;gap:8px;">
-            <button id="copyUrlBtn" class="btn-ghost" type="button" style="flex:1;">Salin URL</button>
-            <button id="useInFormBtn" class="btn-primary" type="button" style="flex:1;">Pakai di Form</button>
-          </div>
-        </div>
-      </section>
-
-      <section id="addView" class="panel form-panel">
-        <h2 style="margin:0 0 14px;font-size:19px;">Tambah Prompt Baru</h2>
-        <form id="addForm">
-          <div class="field">
-            <label>Judul</label>
-            <input id="titleInput" type="text" required placeholder="Contoh: Mirror Selfie Man" />
-          </div>
-          <div class="field">
-            <label>Kategori</label>
-            <select id="catInput" required>
-              <option value="COWOK">Cowok</option>
-              <option value="CEWEK">Cewek</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Image URL (Link langsung gambar)</label>
-            <input id="imgInput" type="url" placeholder="https://prwgrhozkutuxjrhbvgt.supabase.co/storage/v1/object/public/prompts/..." />
-          </div>
-          <div class="field">
-            <label>Teks Prompt (kolom <code>promp</code>)</label>
-            <textarea id="prompInput" required placeholder="Tulis prompt di sini..."></textarea>
-          </div>
-          <button class="btn-primary" type="submit" style="width:100%;">Simpan ke Supabase</button>
-          <div id="addMsg" class="msg"></div>
-        </form>
-      </section>
-
-      <section id="accountView" class="panel form-panel">
-        <h2 style="margin:0 0 12px;font-size:19px;">Informasi Akun</h2>
-        <p><strong>Email:</strong> <span id="accEmail">-</span></p>
-        <p><strong>UID:</strong> <span id="accUid">-</span></p>
-        <p><strong>Role:</strong> <span id="accLevel">-</span></p>
-      </section>
-    </main>
   </div>
 
-  <div id="previewModal" class="modal-backdrop">
-    <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong id="previewTitle">Detail Prompt</strong>
-        <button id="closePreviewBtn" class="icon-btn" type="button">✕</button>
+  <!-- Main Content -->
+  <main class="container">
+    <section class="hero">
+      <img
+        src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80"
+        alt="Dark Fantasy Motion"
+      />
+      <div class="hero-overlay">
+        <span class="hero-kicker">Featured Preview</span>
+        <h1 class="hero-title">Dark Fantasy Motion</h1>
       </div>
-      <div id="previewText" class="modal-prompt-text"></div>
-      <button id="previewCopyBtn" class="btn-primary" style="width:100%;" type="button">Salin Prompt</button>
+    </section>
+
+    <div class="filters" id="filterBar">
+      <button class="filter-btn active" type="button" data-filter="all">Semua</button>
+      <button class="filter-btn" type="button" data-filter="cowok">Cowok</button>
+      <button class="filter-btn" type="button" data-filter="cewek">Cewek</button>
+    </div>
+
+    <section id="catalogGrid" class="grid"></section>
+  </main>
+
+  <!-- AI Generator Modal -->
+  <div id="aiModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 id="aiModalTitle" style="font-size:17px;">AI Generator</h2>
+          <p id="aiCreditHint" style="font-size:12px;color:var(--muted);">Mode Admin: tanpa potong kredit</p>
+        </div>
+        <button id="btnCloseAiModal" class="icon-btn" type="button">✕</button>
+      </div>
+
+      <div>
+        <label class="field-label" for="aiTopic">Topik / Konsep Prompt</label>
+        <textarea
+          id="aiTopic"
+          class="textarea"
+          rows="3"
+          placeholder="Contoh: foto candid iPhone malam hari di jalan kota, lighting neon, identitas wajah 100% konsisten"
+        ></textarea>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btnGenerate" class="btn-light" type="button" style="flex:1;padding:10px 14px;">
+          Generate Prompt
+        </button>
+        <button id="btnCopyAiResult" class="btn-dark" type="button" style="padding:10px 14px;">
+          Salin Hasil
+        </button>
+      </div>
+
+      <div>
+        <label class="field-label" for="aiOutput">Hasil Prompt</label>
+        <div id="aiOutput" class="result-box">Belum ada hasil. Masukkan topik lalu klik Generate Prompt.</div>
+      </div>
     </div>
   </div>
 
-  <div id="authModal" class="modal-backdrop">
+  <!-- Detail Prompt Modal -->
+  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <strong>Akun Supabase</strong>
-        <button id="closeAuthBtn" class="icon-btn" type="button">✕</button>
+      <div class="modal-head">
+        <h2 id="detailTitle" style="font-size:17px;">Detail Prompt</h2>
+        <button id="btnCloseDetail" class="icon-btn" type="button">✕</button>
       </div>
-      <div class="tabs">
-        <button id="tabLogin" class="tab active" type="button">Login</button>
-        <button id="tabRegister" class="tab" type="button">Daftar</button>
-      </div>
-      <form id="authForm">
-        <div class="field">
-          <label>Email</label>
-          <input id="authEmail" type="email" required placeholder="email@contoh.com" />
-        </div>
-        <div class="field">
-          <label>Password</label>
-          <input id="authPassword" type="password" required minlength="6" placeholder="Minimal 6 karakter" />
-        </div>
-        <button id="authSubmitBtn" class="btn-primary" style="width:100%;" type="submit">Masuk</button>
-        <button id="forgotBtn" class="btn-ghost" type="button" style="width:100%;margin-top:8px;">Lupa password?</button>
-        <div id="authMsg" class="msg"></div>
-      </form>
+      <div id="detailPromptText" class="result-box"></div>
+      <button id="btnCopyDetail" class="btn-light" type="button" style="padding:10px;">Salin Prompt</button>
     </div>
   </div>
 
-  <script type="module">
-    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+  <div id="toast" class="toast">Tersalin</div>
 
-    const SUPABASE_URL = 'https://prwgrhozkutuxjrhbvgt.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_U9R7ZAXuCkD8ENcJ48_zyA_YsUgy5n5';
-    const ADMIN_EMAIL = 'arikstor999@gmail.com';
-    const BUCKET_NAME = 'prompts';
-    const CHANNEL_STORAGE_KEY = 'riexx_wa_channel_joined';
+  <script>
+    const ADMIN_EMAIL = "arikstor999@gmail.com";
 
-    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+    const PROMPTS = [
+      {
+        id: 1,
+        title: "AI COWOK KEREN",
+        category: "cowok",
+        tag: "COWOK",
+        image: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=800&q=80",
+        prompt: "Candid iPhone portrait of a young Indonesian man with dark blue-tinted hair wearing a charcoal hoodie, natural outdoor daylight, shallow depth of field, sharp facial identity, film grain."
+      },
+      {
+        id: 2,
+        title: "Mirror selfie Man",
+        category: "cowok",
+        tag: "COWOK",
+        image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
+        prompt: "Natural indoor mirror selfie holding a smartphone, graphic white tee, silver watch, clean minimalist room, realistic shadows, unedited mobile photo."
+      },
+      {
+        id: 3,
+        title: "Editorial Portrait Woman",
+        category: "cewek",
+        tag: "CEWEK",
+        image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
+        prompt: "Minimalist dark studio portrait of a young woman, soft rim lighting, clean skin texture, natural expression, 85mm lens aesthetic."
+      }
+    ];
 
-    let authMode = 'login';
-    let currentUser = null;
-    let isAdmin = false;
-    let allItems = [];
-    let activeFilter = 'all';
-    let previewPromptRaw = '';
-    let catalogLoaded = false;
+    let currentFilter = "all";
 
-    const channelGate = document.getElementById('channelGate');
-    const authGate = document.getElementById('authGate');
-    const appLayout = document.getElementById('appLayout');
-    const continueCatalogBtn = document.getElementById('continueCatalogBtn');
-    const authGateLoginBtn = document.getElementById('authGateLoginBtn');
-
-    const sidebar = document.getElementById('sidebar');
-    const menuBtn = document.getElementById('menuBtn');
-    const navUploadBtn = document.getElementById('navUploadBtn');
-    const navAddBtn = document.getElementById('navAddBtn');
-    const authModal = document.getElementById('authModal');
-    const openAuthBtn = document.getElementById('openAuthBtn');
-    const closeAuthBtn = document.getElementById('closeAuthBtn');
-    const logoutBtn = document.getElementById('logoutBtn');
-    const tabLogin = document.getElementById('tabLogin');
-    const tabRegister = document.getElementById('tabRegister');
-    const authSubmitBtn = document.getElementById('authSubmitBtn');
-    const forgotBtn = document.getElementById('forgotBtn');
-    const authForm = document.getElementById('authForm');
-    const authMsg = document.getElementById('authMsg');
-    const listEl = document.getElementById('list');
-
-    const previewModal = document.getElementById('previewModal');
-    const closePreviewBtn = document.getElementById('closePreviewBtn');
-    const previewTitle = document.getElementById('previewTitle');
-    const previewText = document.getElementById('previewText');
-    const previewCopyBtn = document.getElementById('previewCopyBtn');
-
-    function syncGates(user) {
-      const isAdminUser = (user?.email || '').toLowerCase() === ADMIN_EMAIL;
-      const joined = localStorage.getItem(CHANNEL_STORAGE_KEY) === '1' || isAdminUser;
-      const hasSession = Boolean(user);
-
-      channelGate.classList.toggle('hidden', joined);
-      authGate.classList.toggle('hidden', !(joined && !hasSession));
-      appLayout.classList.toggle('hidden', !(joined && hasSession));
+    const toastEl = document.getElementById("toast");
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
     }
 
-    continueCatalogBtn.addEventListener('click', () => {
-      localStorage.setItem(CHANNEL_STORAGE_KEY, '1');
-      syncGates(currentUser);
-      if (!currentUser) {
-        authMsg.textContent = '';
-        authModal.classList.add('open');
-      }
-    });
-
-    authGateLoginBtn.addEventListener('click', () => {
-      authMsg.textContent = '';
-      authModal.classList.add('open');
-    });
-
-    menuBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
-
-    function switchView(viewId) {
-      if ((viewId === 'addView' || viewId === 'uploadView') && !isAdmin) {
-        viewId = 'listView';
-      }
-      document.querySelectorAll('.nav-item').forEach((b) => {
-        b.classList.toggle('active', b.dataset.view === viewId);
-      });
-      document.querySelectorAll('main .panel').forEach((p) => {
-        p.classList.toggle('active', p.id === viewId);
-      });
-      sidebar.classList.remove('open');
+    function getSessionEmail() {
+      return (
+        localStorage.getItem("arik_ai_email") ||
+        localStorage.getItem("user_email") ||
+        ADMIN_EMAIL
+      ).trim().toLowerCase();
     }
 
-    document.querySelectorAll('.nav-item[data-view]').forEach((btn) => {
-      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    function syncRoleUI() {
+      const email = getSessionEmail();
+      const isAdmin = email === ADMIN_EMAIL;
+      document.getElementById("roleBadge").textContent = isAdmin ? "ADMIN" : "USER";
+      document.getElementById("aiCreditHint").textContent = isAdmin
+        ? `Mode Admin (${email}): tanpa potong kredit`
+        : `Akun User (${email}): menggunakan kredit AI`;
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("catalogGrid");
+      const items = currentFilter === "all"
+        ? PROMPTS
+        : PROMPTS.filter((p) => p.category === currentFilter);
+
+      grid.innerHTML = items.map((item) => `
+        <article class="card">
+          <div class="card-thumb">
+            <img src="${item.image}" alt="${item.title}" loading="lazy" />
+            <span class="card-tag">${item.tag}</span>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">${item.title}</h3>
+            <div class="card-actions">
+              <button class="btn-light" type="button" onclick="copyPromptById(${item.id})">Salin</button>
+              <button class="btn-dark" type="button" onclick="openDetailById(${item.id})">Lihat</button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    window.copyPromptById = async (id) => {
+      const item = PROMPTS.find((p) => p.id === id);
+      if (!item) return;
+      await navigator.clipboard?.writeText(item.prompt);
+      showToast("Prompt disalin");
+    };
+
+    window.openDetailById = (id) => {
+      const item = PROMPTS.find((p) => p.id === id);
+      if (!item) return;
+      document.getElementById("detailTitle").textContent = item.title;
+      document.getElementById("detailPromptText").textContent = item.prompt;
+      document.getElementById("detailModal").classList.add("open");
+    };
+
+    // Drawer controls
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const openDrawer = () => drawerBackdrop.classList.add("open");
+    const closeDrawer = () => drawerBackdrop.classList.remove("open");
+
+    document.getElementById("btnDrawer").addEventListener("click", openDrawer);
+    document.getElementById("btnCloseDrawer").addEventListener("click", closeDrawer);
+    drawerBackdrop.addEventListener("click", (e) => {
+      if (e.target === drawerBackdrop) closeDrawer();
     });
 
-    document.querySelectorAll('.chip').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        document.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
-        chip.classList.add('active');
-        activeFilter = chip.dataset.filter;
-        renderCatalog();
+    // AI Modal controls
+    const aiModal = document.getElementById("aiModal");
+    const openAiModal = () => {
+      closeDrawer();
+      syncRoleUI();
+      aiModal.classList.add("open");
+    };
+    const closeAiModal = () => aiModal.classList.remove("open");
+
+    document.getElementById("btnOpenAiTop").addEventListener("click", openAiModal);
+    document.getElementById("btnOpenAiDrawer").addEventListener("click", openAiModal);
+    document.getElementById("btnCloseAiModal").addEventListener("click", closeAiModal);
+    aiModal.addEventListener("click", (e) => {
+      if (e.target === aiModal) closeAiModal();
+    });
+
+    // Detail Modal controls
+    const detailModal = document.getElementById("detailModal");
+    document.getElementById("btnCloseDetail").addEventListener("click", () => detailModal.classList.remove("open"));
+    detailModal.addEventListener("click", (e) => {
+      if (e.target === detailModal) detailModal.classList.remove("open");
+    });
+    document.getElementById("btnCopyDetail").addEventListener("click", async () => {
+      const txt = document.getElementById("detailPromptText").textContent || "";
+      await navigator.clipboard?.writeText(txt);
+      showToast("Prompt disalin");
+    });
+
+    // Filter controls
+    document.querySelectorAll("[data-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll(".filter-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.filter === currentFilter);
+        });
+        renderGrid();
+        closeDrawer();
       });
     });
 
-    openAuthBtn.addEventListener('click', () => {
-      authMsg.textContent = '';
-      authModal.classList.add('open');
-    });
-    closeAuthBtn.addEventListener('click', () => authModal.classList.remove('open'));
-    authModal.addEventListener('click', (e) => {
-      if (e.target === authModal) authModal.classList.remove('open');
-    });
+    // Generate AI Prompt
+    document.getElementById("btnGenerate").addEventListener("click", async () => {
+      const topic = document.getElementById("aiTopic").value.trim();
+      const out = document.getElementById("aiOutput");
+      if (!topic) {
+        out.textContent = "Isi topik/konsepnya dulu.";
+        return;
+      }
 
-    closePreviewBtn.addEventListener('click', () => previewModal.classList.remove('open'));
-    previewModal.addEventListener('click', (e) => {
-      if (e.target === previewModal) previewModal.classList.remove('open');
-    });
-    previewCopyBtn.addEventListener('click', async () => {
+      out.textContent = "Generating prompt via /api/generate-prompt...";
       try {
-        await navigator.clipboard.writeText(previewPromptRaw);
-        previewCopyBtn.textContent = 'Tersalin!';
-        setTimeout(() => (previewCopyBtn.textContent = 'Salin Prompt'), 1500);
-      } catch {
-        previewCopyBtn.textContent = 'Gagal salin';
-        setTimeout(() => (previewCopyBtn.textContent = 'Salin Prompt'), 1500);
-      }
-    });
-
-    tabLogin.addEventListener('click', () => {
-      authMode = 'login';
-      tabLogin.classList.add('active');
-      tabRegister.classList.remove('active');
-      authSubmitBtn.textContent = 'Masuk';
-    });
-
-    tabRegister.addEventListener('click', () => {
-      authMode = 'register';
-      tabRegister.classList.add('active');
-      tabLogin.classList.remove('active');
-      authSubmitBtn.textContent = 'Daftar Akun';
-    });
-
-    authForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      authMsg.textContent = 'Memproses...';
-      const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPassword').value;
-
-      if (authMode === 'login') {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) {
-          authMsg.textContent = 'Gagal login: ' + error.message;
-          return;
-        }
-        authMsg.textContent = 'Berhasil login.';
-        setTimeout(() => authModal.classList.remove('open'), 400);
-      } else {
-        const { error } = await supabase.auth.signUp({ email, password });
-        if (error) {
-          authMsg.textContent = 'Gagal daftar: ' + error.message;
-          return;
-        }
-        authMsg.textContent = 'Akun dibuat.';
-      }
-    });
-
-    forgotBtn.addEventListener('click', async () => {
-      const email = document.getElementById('authEmail').value.trim();
-      if (!email) {
-        authMsg.textContent = 'Isi dulu email kamu di kolom Email.';
-        return;
-      }
-      authMsg.textContent = 'Mengirim link reset...';
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin + window.location.pathname
-      });
-      if (error) {
-        authMsg.textContent = 'Gagal kirim: ' + error.message;
-        return;
-      }
-      authMsg.textContent = 'Link reset terkirim! Cek inbox atau Spam.';
-    });
-
-    logoutBtn.addEventListener('click', async () => {
-      await supabase.auth.signOut();
-      allItems = [];
-      catalogLoaded = false;
-      listEl.innerHTML = '';
-      switchView('listView');
-    });
-
-    function syncUserUI(user) {
-      currentUser = user;
-      const email = (user?.email || '').toLowerCase();
-      isAdmin = email === ADMIN_EMAIL;
-      const uid = user?.id || '-';
-      const badgeEl = document.getElementById('userBadge');
-
-      if (!user) {
-        badgeEl.style.display = 'none';
-        document.getElementById('sideLevel').textContent = '-';
-        document.getElementById('sideUid').textContent = '-';
-        document.getElementById('accEmail').textContent = '-';
-        document.getElementById('accUid').textContent = '-';
-        document.getElementById('accLevel').textContent = '-';
-        navUploadBtn.style.display = 'none';
-        navAddBtn.style.display = 'none';
-        openAuthBtn.style.display = 'inline-block';
-        logoutBtn.style.display = 'none';
-        allItems = [];
-        catalogLoaded = false;
-        listEl.innerHTML = '';
-        syncGates(null);
-        return;
-      }
-
-      const level = isAdmin ? 'ADMIN / VIP' : 'MEMBER';
-      badgeEl.style.display = 'inline-block';
-      badgeEl.textContent = isAdmin ? 'ADMIN' : email;
-      document.getElementById('sideLevel').textContent = level;
-      document.getElementById('sideUid').textContent = uid.slice(0, 8) + '...';
-      document.getElementById('accEmail').textContent = user.email;
-      document.getElementById('accUid').textContent = uid;
-      document.getElementById('accLevel').textContent = level;
-
-      navUploadBtn.style.display = isAdmin ? 'block' : 'none';
-      navAddBtn.style.display = isAdmin ? 'block' : 'none';
-      if (!isAdmin && (document.getElementById('addView').classList.contains('active') || document.getElementById('uploadView').classList.contains('active'))) {
-        switchView('listView');
-      }
-
-      openAuthBtn.style.display = 'none';
-      logoutBtn.style.display = 'inline-block';
-
-      syncGates(user);
-      if (!catalogLoaded) {
-        fetchPrompts();
-      }
-    }
-
-    supabase.auth.onAuthStateChange(async (event, session) => {
-      syncUserUI(session?.user || null);
-
-      if (event === 'PASSWORD_RECOVERY') {
-        const newPassword = prompt('Masukkan password baru (minimal 6 karakter):');
-        if (!newPassword || newPassword.length < 6) {
-          alert('Password minimal 6 karakter.');
-          return;
-        }
-        const { error } = await supabase.auth.updateUser({ password: newPassword });
-        if (error) {
-          alert('Gagal ganti password: ' + error.message);
-        } else {
-          alert('Password berhasil diganti! Kamu sudah bisa login pakai password baru.');
-        }
-      }
-    });
-
-    const { data: sessionData } = await supabase.auth.getSession();
-    syncUserUI(sessionData?.session?.user || null);
-
-    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const uploadMsg = document.getElementById('uploadMsg');
-      const uploadBtn = document.getElementById('uploadBtn');
-      const fileInput = document.getElementById('photoFileInput');
-      const file = fileInput.files?.[0];
-
-      if (!isAdmin) {
-        uploadMsg.textContent = 'Hanya akun admin yang dapat meng-upload foto.';
-        return;
-      }
-      if (!file) return;
-
-      uploadBtn.disabled = true;
-      uploadMsg.textContent = 'Meng-upload foto...';
-
-      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
-      const filePath = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-
-      const { error } = await supabase.storage
-        .from(BUCKET_NAME)
-        .upload(filePath, file, { contentType: file.type || 'image/jpeg', upsert: false });
-
-      uploadBtn.disabled = false;
-
-      if (error) {
-        uploadMsg.textContent = 'Gagal upload: ' + error.message;
-        return;
-      }
-
-      const { data: pubData } = supabase.storage.from(BUCKET_NAME).getPublicUrl(filePath);
-      const publicUrl = pubData.publicUrl;
-
-      document.getElementById('uploadedUrlInput').value = publicUrl;
-      document.getElementById('urlPreviewImg').src = publicUrl;
-      document.getElementById('urlResultBox').classList.add('show');
-      uploadMsg.textContent = 'Berhasil! URL siap dipakai.';
-    });
-
-    document.getElementById('copyUrlBtn').addEventListener('click', async () => {
-      const val = document.getElementById('uploadedUrlInput').value;
-      if (!val) return;
-      await navigator.clipboard.writeText(val);
-      document.getElementById('copyUrlBtn').textContent = 'Tersalin!';
-      setTimeout(() => { document.getElementById('copyUrlBtn').textContent = 'Salin URL'; }, 1400);
-    });
-
-    document.getElementById('useInFormBtn').addEventListener('click', () => {
-      const val = document.getElementById('uploadedUrlInput').value;
-      if (!val) return;
-      document.getElementById('imgInput').value = val;
-      switchView('addView');
-    });
-
-    document.getElementById('addForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const addMsg = document.getElementById('addMsg');
-      if (!isAdmin) {
-        addMsg.textContent = 'Hanya akun admin yang dapat menambah prompt.';
-        return;
-      }
-
-      addMsg.textContent = 'Menyimpan...';
-      const payload = {
-        title: document.getElementById('titleInput').value.trim(),
-        category: document.getElementById('catInput').value,
-        image_url: document.getElementById('imgInput').value.trim() || null,
-        promp: document.getElementById('prompInput').value.trim()
-      };
-
-      const { error } = await supabase.from('promt_items').insert(payload);
-      if (error) {
-        addMsg.textContent = 'Gagal simpan: ' + error.message;
-        return;
-      }
-
-      addMsg.textContent = 'Berhasil disimpan!';
-      e.target.reset();
-      await fetchPrompts();
-      switchView('listView');
-    });
-
-    function detectGender(item) {
-      const text = `${item.category || ''} ${item.title || ''}`.toLowerCase();
-      if (/\b(cewek|wanita|perempuan|girl|woman|female|hijab)\b/.test(text)) return 'cewek';
-      if (/\b(cowok|pria|laki|boy|man|male|miror man)\b/.test(text)) return 'cowok';
-      return 'umum';
-    }
-
-    async function fetchPrompts() {
-      if (!currentUser) return;
-      listEl.innerHTML = '<p class="badge">Memuat katalog...</p>';
-
-      const { data, error } = await supabase
-        .from('promt_items')
-        .select('id, title, category, image_url, promp, created_at')
-        .order('created_at', { ascending: false });
-
-      if (error) {
-        listEl.innerHTML = `<div class="error">Error: ${error.message}</div>`;
-        return;
-      }
-
-      allItems = data || [];
-      catalogLoaded = true;
-      renderCatalog();
-    }
-
-    function renderCatalog() {
-      const filtered = allItems.filter((item) => {
-        if (activeFilter === 'all') return true;
-        return detectGender(item) === activeFilter;
-      });
-
-      if (filtered.length === 0) {
-        listEl.innerHTML = '<p class="badge">Belum ada prompt di kategori ini.</p>';
-        return;
-      }
-
-      listEl.innerHTML = '';
-      for (const item of filtered) {
-        const card = document.createElement('div');
-        card.className = 'card';
-
-        const thumbWrap = document.createElement('div');
-        thumbWrap.className = 'thumb-wrap';
-
-        const catTag = document.createElement('span');
-        catTag.className = 'cat-tag';
-        const gender = detectGender(item);
-        catTag.textContent = gender === 'umum' ? (item.category || 'AI') : gender.toUpperCase();
-
-        if (item.image_url) {
-          const img = document.createElement('img');
-          img.src = item.image_url;
-          img.alt = item.title || 'Prompt';
-          img.onerror = () => {
-            img.remove();
-            const ph = document.createElement('div');
-            ph.className = 'thumb-placeholder';
-            ph.textContent = 'Gambar belum tersedia';
-            thumbWrap.appendChild(ph);
-          };
-          thumbWrap.appendChild(img);
-        } else {
-          const ph = document.createElement('div');
-          ph.className = 'thumb-placeholder';
-          ph.textContent = 'Tanpa gambar';
-          thumbWrap.appendChild(ph);
-        }
-
-        thumbWrap.appendChild(catTag);
-
-        const body = document.createElement('div');
-        body.className = 'body';
-
-        const title = document.createElement('h3');
-        title.className = 'title';
-        title.textContent = item.title || 'Tanpa Judul';
-
-        const actions = document.createElement('div');
-        actions.className = 'card-actions';
-
-        const copyBtn = document.createElement('button');
-        copyBtn.className = 'btn-primary';
-        copyBtn.type = 'button';
-        copyBtn.textContent = 'Salin';
-        copyBtn.addEventListener('click', async () => {
-          try {
-            await navigator.clipboard.writeText(item.promp || '');
-            copyBtn.textContent = 'Tersalin!';
-            setTimeout(() => (copyBtn.textContent = 'Salin'), 1400);
-          } catch {
-            copyBtn.textContent = 'Gagal';
-            setTimeout(() => (copyBtn.textContent = 'Salin'), 1400);
-          }
+        const email = getSessionEmail();
+        const res = await fetch("/api/generate-prompt", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ topic, email })
         });
-
-        const viewBtn = document.createElement('button');
-        viewBtn.className = 'btn-ghost';
-        viewBtn.type = 'button';
-        viewBtn.textContent = 'Lihat';
-        viewBtn.addEventListener('click', () => {
-          previewPromptRaw = item.promp || '';
-          previewTitle.textContent = item.title || 'Detail Prompt';
-          previewText.textContent = previewPromptRaw;
-          previewModal.classList.add('open');
-        });
-
-        actions.append(copyBtn, viewBtn);
-        body.append(title, actions);
-        card.append(thumbWrap, body);
-        listEl.appendChild(card);
+        const data = await res.json();
+        if (!res.ok) {
+          out.textContent = `Error (${res.status}): ${data.error || "Gagal memproses AI"}`;
+          return;
+        }
+        out.textContent = data.prompt || JSON.stringify(data, null, 2);
+      } catch (err) {
+        out.textContent = `Gagal terhubung ke server: ${err.message}`;
       }
-    }
+    });
+
+    document.getElementById("btnCopyAiResult").addEventListener("click", async () => {
+      const text = document.getElementById("aiOutput").textContent || "";
+      await navigator.clipboard?.writeText(text);
+      showToast("Hasil AI disalin");
+    });
+
+    document.getElementById("btnAccountInfo").addEventListener("click", () => {
+      closeDrawer();
+      showToast(`Akun aktif: ${getSessionEmail()}`);
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", () => {
+      localStorage.removeItem("arik_ai_email");
+      localStorage.removeItem("user_email");
+      syncRoleUI();
+      showToast("Sesi lokal dibersihkan");
+    });
+
+    syncRoleUI();
+    renderGrid();
   </script>
 </body>
 </html>
