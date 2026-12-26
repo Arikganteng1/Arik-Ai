@@ -3,91 +3,78 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Prompt Generator — Gratis</title>
+  <title>Prompt Catalog — Galeri &amp; Salin Prompt AI</title>
   <style>
     :root {
       --bg: #0b0b0d;
       --card: #141418;
-      --border: #26262c;
-      --text: #f3f3f5;
-      --muted: #9a9aa6;
+      --card-2: #101014;
+      --border: #26262e;
+      --text: #f3f3f6;
+      --muted: #9a9aa8;
       --accent: #ffffff;
       --accent-text: #0b0b0d;
-      --link-btn: #1f1f26;
+      --ok: #4ade80;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
       background: var(--bg);
       color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* LOGIN SCREEN */
+    #loginScreen {
+      min-height: 100vh;
       display: flex;
+      align-items: center;
       justify-content: center;
-      padding: 20px 14px 60px;
+      padding: 20px;
     }
-    .wrap {
+    .login-box {
       width: 100%;
-      max-width: 520px;
-    }
-    header {
-      margin-bottom: 20px;
-    }
-    h1 {
-      font-size: 1.4rem;
-      margin: 0 0 6px;
-      letter-spacing: -0.02em;
-    }
-    p.sub {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.9rem;
-      line-height: 1.45;
-    }
-    .card {
+      max-width: 390px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .login-box h1 {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+    }
+    .login-box p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.45;
     }
     label {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--muted);
-      margin-bottom: 6px;
-      margin-top: 12px;
+      margin: 10px 0 5px;
     }
-    label:first-child { margin-top: 0; }
-    input, select, textarea {
+    input {
       width: 100%;
-      background: #0e0e12;
-      color: var(--text);
+      background: var(--card-2);
       border: 1px solid var(--border);
+      color: var(--text);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 11px 12px;
       font-size: 0.92rem;
       outline: none;
     }
-    input:focus, select:focus, textarea:focus {
-      border-color: #555563;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .row-btns {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 10px;
-    }
-    button {
+    input:focus { border-color: #5b5b6b; }
+    .btn {
       width: 100%;
-      padding: 12px;
       border: none;
       border-radius: 10px;
+      padding: 11px 12px;
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       cursor: pointer;
     }
     .btn-primary {
@@ -95,150 +82,395 @@
       color: var(--accent-text);
       margin-top: 14px;
     }
-    .btn-secondary {
-      background: var(--link-btn);
+    .btn-ghost {
+      background: var(--card-2);
       color: var(--text);
       border: 1px solid var(--border);
+      margin-top: 8px;
     }
-    .result-box {
-      min-height: 120px;
-      resize: vertical;
+
+    /* APP CATALOG */
+    #appScreen { display: none; padding-bottom: 64px; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 11, 13, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { font-weight: 700; font-size: 1rem; letter-spacing: -0.02em; }
+    .user-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .btn-sm {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .container { max-width: 980px; margin: 0 auto; padding: 16px; }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .chip {
+      white-space: nowrap;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .thumb-wrap {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      background: var(--card-2);
+      overflow: hidden;
+    }
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .cat-tag {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      background: rgba(11, 11, 13, 0.82);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      color: var(--text);
+    }
+    .body { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .title { font-weight: 600; font-size: 0.96rem; margin: 0; }
+    .prompt-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
       line-height: 1.45;
-      font-size: 0.88rem;
+      max-height: 86px;
+      overflow-y: auto;
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: auto;
+    }
+    .btn-copy {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .btn-txt {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
     }
     .toast {
-      text-align: center;
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--ok);
+      padding: 9px 14px;
+      border-radius: 999px;
       font-size: 0.82rem;
-      color: #4ade80;
-      margin-top: 8px;
-      min-height: 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 50;
     }
-    footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.78rem;
-      margin-top: 20px;
-      line-height: 1.6;
-    }
-    footer a {
-      color: var(--text);
-      text-decoration: none;
-      border-bottom: 1px solid var(--border);
-    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <h1>AI Prompt Generator</h1>
-      <p class="sub">100% gratis, tanpa iklan redirect. Buat &amp; salin prompt foto/video AI langsung ke Whisk, Flow, atau CapCut AI Lab.</p>
+
+  <!-- LAYAR LOGIN -->
+  <section id="loginScreen">
+    <form class="login-box" onsubmit="handleLogin(event)">
+      <h1>Masuk Katalog AI</h1>
+      <p>Login dulu untuk membuka galeri hasil foto dan menyalin prompt secara gratis.</p>
+
+      <label for="loginName">Nama / Handle</label>
+      <input id="loginName" type="text" placeholder="Contoh: Tuan Arik" required />
+
+      <label for="loginEmail">Email (opsional)</label>
+      <input id="loginEmail" type="email" placeholder="nama@email.com" />
+
+      <button class="btn btn-primary" type="submit">Masuk &amp; Buka Katalog</button>
+      <button class="btn btn-ghost" type="button" onclick="guestLogin()">Masuk Cepat (Tamu)</button>
+    </form>
+  </section>
+
+  <!-- BERANDA KATALOG -->
+  <main id="appScreen">
+    <header class="topbar">
+      <div class="brand">PROMPT CATALOG</div>
+      <div class="user-meta">
+        <span id="userLabel">User</span>
+        <span id="roleBadge" class="badge">FREE</span>
+        <button class="btn-sm" onclick="logout()">Keluar</button>
+      </div>
     </header>
 
-    <div class="card">
-      <label for="mode">Jenis Prompt</label>
-      <select id="mode">
-        <option value="photo">Foto Realis (Portrait / Candid)</option>
-        <option value="faceswap">Face Swap (Jaga Identitas 100%)</option>
-        <option value="video">Video Sinematik (B-Roll / AI Video)</option>
-      </select>
-
-      <label for="subject">Subjek / Aktivitas (singkat saja)</label>
-      <input id="subject" type="text" placeholder="Contoh: hoodie hitam di kafe malam" />
-
-      <div class="grid">
-        <div>
-          <label for="style">Gaya Visual</label>
-          <select id="style">
-            <option value="iphone">Candid iPhone Natural</option>
-            <option value="dark">Dark Minimalist Moody</option>
-            <option value="cinema">Sinematik 35mm</option>
-            <option value="studio">Clean Studio Softbox</option>
-          </select>
-        </div>
-        <div>
-          <label for="ratio">Rasio</label>
-          <select id="ratio">
-            <option value="9:16">9:16 (TikTok / Reels)</option>
-            <option value="1:1">1:1 (Feed / PP)</option>
-            <option value="16:9">16:9 (YouTube)</option>
-          </select>
-        </div>
+    <div class="container">
+      <div class="controls">
+        <input id="searchInput" type="search" placeholder="Cari judul atau gaya prompt..." oninput="renderCatalog()" />
+        <div class="chips" id="chipBar"></div>
       </div>
 
-      <button class="btn-primary" onclick="generatePrompt()">Generate Prompt</button>
+      <div class="grid" id="catalogGrid"></div>
     </div>
+  </main>
 
-    <div class="card">
-      <label for="output">Hasil Prompt (Siap Copy)</label>
-      <textarea id="output" class="result-box" readonly placeholder="Klik Generate Prompt di atas..."></textarea>
-      <div class="row-btns">
-        <button class="btn-secondary" onclick="copyPrompt()">Copy Prompt</button>
-        <button class="btn-secondary" onclick="downloadTxt()">Simpan .TXT</button>
-      </div>
-      <div id="toast" class="toast"></div>
-    </div>
-
-    <footer>
-      Gratis selamanya • Tanpa shortlink<br />
-      <!-- Opsional: ganti href ke link channel/komunitasmu jika mau -->
-      <a href="#top">Kembali ke atas</a>
-    </footer>
-  </div>
+  <div id="toast" class="toast"></div>
 
   <script>
-    const styleMap = {
-      iphone: "shot candidly on iPhone 15 Pro, natural skin texture, slight film grain, realistic ambient lighting, unedited raw look, no overly polished AI skin",
-      dark: "dark minimalist moody aesthetic, deep shadows, subtle rim light, muted color grading, clean composition, black-dominant background",
-      cinema: "cinematic 35mm film still, shallow depth of field, atmospheric bokeh, balanced contrast, subtle halation, filmic color palette",
-      studio: "clean studio photography, soft diffused key light, crisp details, neutral dark backdrop, editorial minimal look"
-    };
+    const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="600" height="750" viewBox="0 0 600 750">
+        <rect width="600" height="750" fill="#121217"/>
+        <rect x="36" y="36" width="528" height="678" rx="20" fill="none" stroke="#292933" stroke-width="2"/>
+        <text x="300" y="365" fill="#7d7d8e" font-family="system-ui,sans-serif" font-size="24" text-anchor="middle">Preview Foto AI</text>
+        <text x="300" y="402" fill="#525260" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Ganti URL gambar di array ITEMS</text>
+      </svg>
+    `);
 
-    function generatePrompt() {
-      const mode = document.getElementById("mode").value;
-      const subject = document.getElementById("subject").value.trim() || "a young Indonesian man wearing a dark minimalist jacket in an urban night setting";
-      const styleKey = document.getElementById("style").value;
-      const ratio = document.getElementById("ratio").value;
-      const styleText = styleMap[styleKey];
-
-      let result = "";
-      if (mode === "photo") {
-        result = `${subject}, ${styleText}, ultra-realistic, natural posture, authentic details, no text, no watermark --ar ${ratio}`;
-      } else if (mode === "faceswap") {
-        result = `Use Photo 1 strictly as the 100% facial identity reference (preserve exact face shape, eyes, nose, lips, and skin tone). Use Photo 2 as the main image reference (keep the exact pose, head angle, hairstyle, clothing, background, and lighting unchanged). Subject context: ${subject}. Render with ${styleText}, seamless natural blending, realistic shadows, no face distortion, no watermark --ar ${ratio}`;
-      } else {
-        result = `Cinematic vertical AI video shot of ${subject}, slow smooth handheld camera movement, ${styleText}, natural motion blur, realistic physics, 4K detail, no subtitles, no text, no watermark --ar ${ratio}`;
+    // Ganti "image" dengan URL gambar kamu (atau biarkan pakai fallback)
+    const ITEMS = [
+      {
+        id: "p1",
+        title: "Candid Malam Hoodie Hitam",
+        category: "Candid iPhone",
+        image: "",
+        prompt: "Candid iPhone 15 Pro photo of a young Indonesian man in a matte black hoodie at a night street stall, natural skin texture, subtle film grain, authentic ambient lighting, no watermark --ar 9:16"
+      },
+      {
+        id: "p2",
+        title: "Face Swap Anti Berubah",
+        category: "Face Swap",
+        image: "",
+        prompt: "Use Photo 1 strictly as 100% facial identity reference. Keep Photo 2 pose, head angle, hair, outfit, lighting, and background intact. Seamless blend, realistic shadows, no distortion --ar 4:5"
+      },
+      {
+        id: "p3",
+        title: "Dark Minimalist Studio",
+        category: "Dark Aesthetic",
+        image: "",
+        prompt: "Minimalist dark studio portrait, soft rim light, deep shadows, clean black backdrop, editorial contrast, natural pores, no text --ar 1:1"
+      },
+      {
+        id: "p4",
+        title: "B-Roll Jalan Basah 35mm",
+        category: "Video AI",
+        image: "",
+        prompt: "Cinematic 35mm vertical shot of rain reflections on asphalt at dusk, slow handheld pan, moody color grading, realistic motion blur --ar 9:16"
       }
+    ];
 
-      document.getElementById("output").value = result;
-      setToast("Prompt siap dipakai.");
+    const CATEGORIES = ["Semua", "Candid iPhone", "Face Swap", "Dark Aesthetic", "Video AI"];
+    let activeCategory = "Semua";
+
+    function saveSession(user) {
+      localStorage.setItem("prompt_catalog_user", JSON.stringify(user));
+      boot();
     }
 
-    async function copyPrompt() {
-      const output = document.getElementById("output").value;
-      if (!output) return setToast("Generate prompt dulu.");
-      await navigator.clipboard.writeText(output);
-      setToast("Prompt berhasil disalin!");
+    function handleLogin(e) {
+      e.preventDefault();
+      const name = document.getElementById("loginName").value.trim() || "Kreator";
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const isDev = email === "arikstor999@gmail.com";
+      saveSession({
+        name,
+        email,
+        role: isDev ? "DEV • ARIK[TGY]" : "FREE"
+      });
     }
 
-    function downloadTxt() {
-      const output = document.getElementById("output").value;
-      if (!output) return setToast("Generate prompt dulu.");
-      const blob = new Blob([output], { type: "text/plain;charset=utf-8" });
+    function guestLogin() {
+      saveSession({ name: "Tamu", email: "", role: "FREE" });
+    }
+
+    function logout() {
+      localStorage.removeItem("prompt_catalog_user");
+      boot();
+    }
+
+    function renderChips() {
+      const bar = document.getElementById("chipBar");
+      bar.innerHTML = "";
+      CATEGORIES.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (cat === activeCategory ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => {
+          activeCategory = cat;
+          renderChips();
+          renderCatalog();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderCatalog() {
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const grid = document.getElementById("catalogGrid");
+      const list = ITEMS.filter((item) => {
+        const matchCat = activeCategory === "Semua" || item.category === activeCategory;
+        const matchQ = !q || item.title.toLowerCase().includes(q) || item.prompt.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      grid.innerHTML = list.map((item) => `
+        <article class="item">
+          <div class="thumb-wrap">
+            <img src="${item.image || FALLBACK_IMG}" alt="${escapeHtml(item.title)}" onerror="this.src='${FALLBACK_IMG}'" />
+            <span class="cat-tag">${escapeHtml(item.category)}</span>
+          </div>
+          <div class="body">
+            <h2 class="title">${escapeHtml(item.title)}</h2>
+            <div class="prompt-box">${escapeHtml(item.prompt)}</div>
+            <div class="actions">
+              <button class="btn-copy" onclick="copyItem('${item.id}')">Salin Prompt</button>
+              <button class="btn-txt" onclick="downloadItem('${item.id}')">.TXT</button>
+            </div>
+          </div>
+        </article>
+      `).join("") || `<p style="color:var(--muted)">Tidak ada template yang cocok.</p>`;
+    }
+
+    function findItem(id) {
+      return ITEMS.find((x) => x.id === id);
+    }
+
+    async function copyItem(id) {
+      const item = findItem(id);
+      if (!item) return;
+      await navigator.clipboard.writeText(item.prompt);
+      showToast("Prompt disalin: " + item.title);
+    }
+
+    function downloadItem(id) {
+      const item = findItem(id);
+      if (!item) return;
+      const blob = new Blob([item.prompt], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "ai-prompt.txt";
+      a.download = item.id + "-prompt.txt";
       a.click();
       URL.revokeObjectURL(url);
-      setToast("File ai-prompt.txt terunduh.");
+      showToast("File .TXT diunduh");
     }
 
-    function setToast(msg) {
-      const toast = document.getElementById("toast");
-      toast.textContent = msg;
-      clearTimeout(window.__t);
-      window.__t = setTimeout(() => (toast.textContent = ""), 2200);
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
     }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function boot() {
+      const raw = localStorage.getItem("prompt_catalog_user");
+      const loginEl = document.getElementById("loginScreen");
+      const appEl = document.getElementById("appScreen");
+      if (!raw) {
+        loginEl.style.display = "flex";
+        appEl.style.display = "none";
+        return;
+      }
+      const user = JSON.parse(raw);
+      loginEl.style.display = "none";
+      appEl.style.display = "block";
+      document.getElementById("userLabel").textContent = user.name || "User";
+      document.getElementById("roleBadge").textContent = user.role || "FREE";
+      renderChips();
+      renderCatalog();
+    }
+
+    boot();
   </script>
 </body>
 </html>
