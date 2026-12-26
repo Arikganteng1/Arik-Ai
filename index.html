@@ -3,474 +3,117 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Prompt Catalog — Galeri &amp; Salin Prompt AI</title>
+  <title>Daftar Prompt</title>
   <style>
-    :root {
-      --bg: #0b0b0d;
-      --card: #141418;
-      --card-2: #101014;
-      --border: #26262e;
-      --text: #f3f3f6;
-      --muted: #9a9aa8;
-      --accent: #ffffff;
-      --accent-text: #0b0b0d;
-      --ok: #4ade80;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-    }
-
-    /* LOGIN SCREEN */
-    #loginScreen {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       padding: 20px;
+      font-family: system-ui, sans-serif;
+      background: #0d0f12;
+      color: #f3f4f6;
     }
-    .login-box {
-      width: 100%;
-      max-width: 390px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px;
-    }
-    .login-box h1 {
-      margin: 0 0 6px;
-      font-size: 1.35rem;
-      letter-spacing: -0.02em;
-    }
-    .login-box p {
-      margin: 0 0 16px;
-      color: var(--muted);
-      font-size: 0.88rem;
-      line-height: 1.45;
-    }
-    label {
-      display: block;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin: 10px 0 5px;
-    }
-    input {
-      width: 100%;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 11px 12px;
-      font-size: 0.92rem;
-      outline: none;
-    }
-    input:focus { border-color: #5b5b6b; }
-    .btn {
-      width: 100%;
-      border: none;
-      border-radius: 10px;
-      padding: 11px 12px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-    .btn-primary {
-      background: var(--accent);
-      color: var(--accent-text);
-      margin-top: 14px;
-    }
-    .btn-ghost {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      margin-top: 8px;
-    }
-
-    /* APP CATALOG */
-    #appScreen { display: none; padding-bottom: 64px; }
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(11, 11, 13, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .brand { font-weight: 700; font-size: 1rem; letter-spacing: -0.02em; }
-    .user-meta {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-    .badge {
-      padding: 3px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      font-size: 0.72rem;
-      font-weight: 600;
-    }
-    .btn-sm {
-      width: auto;
-      padding: 6px 10px;
-      font-size: 0.78rem;
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
-    .container { max-width: 980px; margin: 0 auto; padding: 16px; }
-    .controls {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .chips {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
-    .chip {
-      white-space: nowrap;
-      padding: 7px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--muted);
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-    .chip.active {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
-      font-weight: 600;
-    }
-
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 14px;
+      gap: 16px;
     }
-    .item {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-    .thumb-wrap {
-      position: relative;
-      aspect-ratio: 4 / 5;
-      background: var(--card-2);
+    .card {
+      background: #16191f;
+      border: 1px solid #262b35;
+      border-radius: 12px;
       overflow: hidden;
     }
-    .thumb-wrap img {
+    .card img {
       width: 100%;
-      height: 100%;
+      height: 180px;
       object-fit: cover;
       display: block;
+      background: #1f242d;
     }
-    .cat-tag {
-      position: absolute;
-      left: 10px;
-      bottom: 10px;
-      background: rgba(11, 11, 13, 0.82);
-      border: 1px solid var(--border);
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      color: var(--text);
+    .body {
+      padding: 14px;
     }
-    .body { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-    .title { font-weight: 600; font-size: 0.96rem; margin: 0; }
-    .prompt-box {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 10px;
-      font-size: 0.8rem;
-      color: var(--muted);
-      line-height: 1.45;
-      max-height: 86px;
-      overflow-y: auto;
+    .cat {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-bottom: 6px;
     }
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-      margin-top: auto;
+    .title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 8px;
     }
-    .btn-copy {
-      background: var(--accent);
-      color: var(--accent-text);
-      border: none;
-      border-radius: 9px;
-      padding: 9px 10px;
+    .promp {
+      font-size: 13px;
+      color: #d1d5db;
+      white-space: pre-wrap;
+      margin: 0 0 12px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      border: 0;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #0d0f12;
       font-weight: 600;
-      font-size: 0.82rem;
       cursor: pointer;
     }
-    .btn-txt {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 9px 10px;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .toast {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--ok);
-      padding: 9px 14px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s;
-      z-index: 50;
-    }
-    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
+  <h2>Daftar Prompt</h2>
+  <div id="list" class="grid">Memuat data...</div>
 
-  <!-- LAYAR LOGIN -->
-  <section id="loginScreen">
-    <form class="login-box" onsubmit="handleLogin(event)">
-      <h1>Masuk Katalog AI</h1>
-      <p>Login dulu untuk membuka galeri hasil foto dan menyalin prompt secara gratis.</p>
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-      <label for="loginName">Nama / Handle</label>
-      <input id="loginName" type="text" placeholder="Contoh: Tuan Arik" required />
+    const SUPABASE_URL = 'ISI_PROJECT_URL_KAMU';
+    const SUPABASE_ANON_KEY = 'ISI_ANON_PUBLIC_KEY_KAMU';
 
-      <label for="loginEmail">Email (opsional)</label>
-      <input id="loginEmail" type="email" placeholder="nama@email.com" />
+    const supabase = createClient(sb_publishable_U9R7ZAXuCkD8ENcJ48_zyA_YsUgy5n5);
+    const listEl = document.getElementById('list');
 
-      <button class="btn btn-primary" type="submit">Masuk &amp; Buka Katalog</button>
-      <button class="btn btn-ghost" type="button" onclick="guestLogin()">Masuk Cepat (Tamu)</button>
-    </form>
-  </section>
+    async function renderPrompts() {
+      const { data, error } = await supabase
+        .from('promt_items')
+        .select('id, title, category, image_url, promp, created_at')
+        .order('created_at', { ascending: false });
 
-  <!-- BERANDA KATALOG -->
-  <main id="appScreen">
-    <header class="topbar">
-      <div class="brand">PROMPT CATALOG</div>
-      <div class="user-meta">
-        <span id="userLabel">User</span>
-        <span id="roleBadge" class="badge">FREE</span>
-        <button class="btn-sm" onclick="logout()">Keluar</button>
-      </div>
-    </header>
-
-    <div class="container">
-      <div class="controls">
-        <input id="searchInput" type="search" placeholder="Cari judul atau gaya prompt..." oninput="renderCatalog()" />
-        <div class="chips" id="chipBar"></div>
-      </div>
-
-      <div class="grid" id="catalogGrid"></div>
-    </div>
-  </main>
-
-  <div id="toast" class="toast"></div>
-
-  <script>
-    const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(`
-      <svg xmlns="http://www.w3.org/2000/svg" width="600" height="750" viewBox="0 0 600 750">
-        <rect width="600" height="750" fill="#121217"/>
-        <rect x="36" y="36" width="528" height="678" rx="20" fill="none" stroke="#292933" stroke-width="2"/>
-        <text x="300" y="365" fill="#7d7d8e" font-family="system-ui,sans-serif" font-size="24" text-anchor="middle">Preview Foto AI</text>
-        <text x="300" y="402" fill="#525260" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Ganti URL gambar di array ITEMS</text>
-      </svg>
-    `);
-
-    // Ganti "image" dengan URL gambar kamu (atau biarkan pakai fallback)
-    const ITEMS = [
-      {
-        id: "p1",
-        title: "Candid Malam Hoodie Hitam",
-        category: "Candid iPhone",
-        image: "",
-        prompt: "Candid iPhone 15 Pro photo of a young Indonesian man in a matte black hoodie at a night street stall, natural skin texture, subtle film grain, authentic ambient lighting, no watermark --ar 9:16"
-      },
-      {
-        id: "p2",
-        title: "Face Swap Anti Berubah",
-        category: "Face Swap",
-        image: "",
-        prompt: "Use Photo 1 strictly as 100% facial identity reference. Keep Photo 2 pose, head angle, hair, outfit, lighting, and background intact. Seamless blend, realistic shadows, no distortion --ar 4:5"
-      },
-      {
-        id: "p3",
-        title: "Dark Minimalist Studio",
-        category: "Dark Aesthetic",
-        image: "",
-        prompt: "Minimalist dark studio portrait, soft rim light, deep shadows, clean black backdrop, editorial contrast, natural pores, no text --ar 1:1"
-      },
-      {
-        id: "p4",
-        title: "B-Roll Jalan Basah 35mm",
-        category: "Video AI",
-        image: "",
-        prompt: "Cinematic 35mm vertical shot of rain reflections on asphalt at dusk, slow handheld pan, moody color grading, realistic motion blur --ar 9:16"
-      }
-    ];
-
-    const CATEGORIES = ["Semua", "Candid iPhone", "Face Swap", "Dark Aesthetic", "Video AI"];
-    let activeCategory = "Semua";
-
-    function saveSession(user) {
-      localStorage.setItem("prompt_catalog_user", JSON.stringify(user));
-      boot();
-    }
-
-    function handleLogin(e) {
-      e.preventDefault();
-      const name = document.getElementById("loginName").value.trim() || "Kreator";
-      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
-      const isDev = email === "arikstor999@gmail.com";
-      saveSession({
-        name,
-        email,
-        role: isDev ? "DEV • ARIK[TGY]" : "FREE"
-      });
-    }
-
-    function guestLogin() {
-      saveSession({ name: "Tamu", email: "", role: "FREE" });
-    }
-
-    function logout() {
-      localStorage.removeItem("prompt_catalog_user");
-      boot();
-    }
-
-    function renderChips() {
-      const bar = document.getElementById("chipBar");
-      bar.innerHTML = "";
-      CATEGORIES.forEach((cat) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "chip" + (cat === activeCategory ? " active" : "");
-        btn.textContent = cat;
-        btn.onclick = () => {
-          activeCategory = cat;
-          renderChips();
-          renderCatalog();
-        };
-        bar.appendChild(btn);
-      });
-    }
-
-    function renderCatalog() {
-      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
-      const grid = document.getElementById("catalogGrid");
-      const list = ITEMS.filter((item) => {
-        const matchCat = activeCategory === "Semua" || item.category === activeCategory;
-        const matchQ = !q || item.title.toLowerCase().includes(q) || item.prompt.toLowerCase().includes(q);
-        return matchCat && matchQ;
-      });
-
-      grid.innerHTML = list.map((item) => `
-        <article class="item">
-          <div class="thumb-wrap">
-            <img src="${item.image || FALLBACK_IMG}" alt="${escapeHtml(item.title)}" onerror="this.src='${FALLBACK_IMG}'" />
-            <span class="cat-tag">${escapeHtml(item.category)}</span>
-          </div>
-          <div class="body">
-            <h2 class="title">${escapeHtml(item.title)}</h2>
-            <div class="prompt-box">${escapeHtml(item.prompt)}</div>
-            <div class="actions">
-              <button class="btn-copy" onclick="copyItem('${item.id}')">Salin Prompt</button>
-              <button class="btn-txt" onclick="downloadItem('${item.id}')">.TXT</button>
-            </div>
-          </div>
-        </article>
-      `).join("") || `<p style="color:var(--muted)">Tidak ada template yang cocok.</p>`;
-    }
-
-    function findItem(id) {
-      return ITEMS.find((x) => x.id === id);
-    }
-
-    async function copyItem(id) {
-      const item = findItem(id);
-      if (!item) return;
-      await navigator.clipboard.writeText(item.prompt);
-      showToast("Prompt disalin: " + item.title);
-    }
-
-    function downloadItem(id) {
-      const item = findItem(id);
-      if (!item) return;
-      const blob = new Blob([item.prompt], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = item.id + "-prompt.txt";
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("File .TXT diunduh");
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
-    }
-
-    function escapeHtml(s) {
-      return String(s)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function boot() {
-      const raw = localStorage.getItem("prompt_catalog_user");
-      const loginEl = document.getElementById("loginScreen");
-      const appEl = document.getElementById("appScreen");
-      if (!raw) {
-        loginEl.style.display = "flex";
-        appEl.style.display = "none";
+      if (error) {
+        listEl.innerHTML = `<p>Error: ${error.message}</p>`;
         return;
       }
-      const user = JSON.parse(raw);
-      loginEl.style.display = "none";
-      appEl.style.display = "block";
-      document.getElementById("userLabel").textContent = user.name || "User";
-      document.getElementById("roleBadge").textContent = user.role || "FREE";
-      renderChips();
-      renderCatalog();
+
+      if (!data || data.length === 0) {
+        listEl.innerHTML = '<p>Belum ada data di promt_items.</p>';
+        return;
+      }
+
+      listEl.innerHTML = '';
+      for (const item of data) {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <img src="${item.image_url || ''}" alt="${item.title || 'Prompt'}" />
+          <div class="body">
+            <div class="cat">${item.category || 'Umum'}</div>
+            <h3 class="title">${item.title || 'Tanpa Judul'}</h3>
+            <p class="promp">${item.promp || ''}</p>
+            <button type="button">Salin Prompt</button>
+          </div>
+        `;
+        const btn = card.querySelector('button');
+        btn.addEventListener('click', async () => {
+          await navigator.clipboard.writeText(item.promp || '');
+          btn.textContent = 'Tersalin!';
+          setTimeout(() => (btn.textContent = 'Salin Prompt'), 1500);
+        });
+        listEl.appendChild(card);
+      }
     }
 
-    boot();
+    renderPrompts();
   </script>
 </body>
 </html>
