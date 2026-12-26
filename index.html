@@ -332,6 +332,9 @@
       padding: 8px 10px;
       font-size: 13px;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .btn-danger {
       background: #2a1215;
@@ -574,6 +577,7 @@
       <button id="btnOpenAuthDrawer" class="drawer-item" type="button">Daftar / Masuk Akun</button>
       <button id="btnOpenPhotoLinkDrawer" class="drawer-item" type="button">Photo to Link</button>
       <button id="btnOpenOwnerDrawer" class="drawer-item" type="button">Menu Owner (Tambah Foto dll)</button>
+      <a id="btnDevicesDrawer" class="drawer-item" href="/owner/devices" style="display:none;">Lihat Perangkat</a>
       <a class="drawer-item" href="https://whatsapp.com/channel" target="_blank" rel="noopener">Saluran WA</a>
       <button class="drawer-item" type="button" data-filter="all">Semua Prompt</button>
       <button class="drawer-item" type="button" data-filter="cowok">Cowok</button>
@@ -704,7 +708,10 @@
           <h2 style="font-size:17px;">Menu Owner</h2>
           <p style="font-size:12px;color:var(--muted);">Tambah foto katalog, atur beranda, &amp; sinkronisasi</p>
         </div>
-        <button id="btnCloseOwner" class="icon-btn" type="button">✕</button>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <a class="btn-dark" href="/owner/devices" style="padding:8px 11px;font-size:12px;">Lihat Perangkat</a>
+          <button id="btnCloseOwner" class="icon-btn" type="button">✕</button>
+        </div>
       </div>
 
       <form id="ownerAddForm" style="display:flex;flex-direction:column;gap:10px;">
@@ -763,7 +770,7 @@
         <button id="btnCloseDetail" class="icon-btn" type="button">✕</button>
       </div>
       <div id="detailPromptText" class="result-box"></div>
-      <button id="btnCopyDetail" class="btn-light" type="button" style="padding:10px;">Salin Prompt</button>
+      <button id="btnCopyDetail" class="btn-light" type="button" style="padding:10px;">Salin Prompt (CapCut AI)</button>
     </div>
   </div>
 
@@ -811,6 +818,7 @@
     const STORAGE_KEY_HERO = "arik_ai_hero_v1";
     const LOGGED_OUT_KEY = "arik_ai_logged_out";
     const USERS_KEY = "arik_ai_users_v1";
+    const DEVICE_TRACKED_KEY = "arik_device_tracked_session_v1";
 
     const DEFAULT_PROMPTS = [
       {
@@ -843,6 +851,29 @@
       title: "Dark Fantasy Motion",
       image: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80"
     };
+
+    function formatForCapCut(rawPrompt = "", options = {}) {
+      const cleaned = String(rawPrompt)
+        .replace(/--[a-z]+\s+\S+/gi, "")
+        .replace(/[*_`#>[\]{}]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      const parts = [];
+      if (options.faceLock !== false) {
+        parts.push("Keep the exact face identity from the reference photo.");
+      }
+      if (cleaned) {
+        parts.push(cleaned);
+      }
+      if (options.aspect) {
+        parts.push(`Vertical framing ${options.aspect} ratio.`);
+      }
+      parts.push("Natural candid lighting, realistic skin texture, sharp focus, clean iPhone photo style.");
+
+      return parts.join(" ").slice(0, 600).trim();
+    }
+    window.formatForCapCut = formatForCapCut;
 
     function hasSupabaseRest() {
       return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
@@ -933,10 +964,40 @@
       return getEmail() === ADMIN_EMAIL;
     }
 
+    function trackDeviceOnce(emailOverride = null) {
+      try {
+        const key = "arik_device_id";
+        let deviceId = localStorage.getItem(key);
+        if (!deviceId) {
+          deviceId = (crypto.randomUUID && crypto.randomUUID()) || `dev-${Date.now()}`;
+          localStorage.setItem(key, deviceId);
+        }
+
+        const email = emailOverride !== null ? emailOverride : (getEmail() || null);
+        const sessionSig = `${deviceId}|${location.pathname}|${email || ""}`;
+        if (!emailOverride && sessionStorage.getItem(DEVICE_TRACKED_KEY) === sessionSig) {
+          return;
+        }
+        sessionStorage.setItem(DEVICE_TRACKED_KEY, sessionSig);
+
+        fetch("/api/track-device", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            deviceId,
+            screen: `${window.screen.width}x${window.screen.height}`,
+            path: window.location.pathname,
+            email
+          })
+        }).catch(() => {});
+      } catch {}
+    }
+
     function syncRole() {
       const email = getEmail();
       const isAdmin = email === ADMIN_EMAIL;
       const isLoggedIn = Boolean(email);
+      window.__CURRENT_USER_EMAIL__ = email || null;
 
       const badge = document.getElementById("roleBadge");
       const btnLogin = document.getElementById("btnLogin");
@@ -954,6 +1015,7 @@
 
       document.getElementById("btnOpenOwnerIcon").style.display = isAdmin ? "inline-flex" : "none";
       document.getElementById("btnOpenOwnerDrawer").style.display = isAdmin ? "block" : "none";
+      document.getElementById("btnDevicesDrawer").style.display = isAdmin ? "block" : "none";
       document.getElementById("btnOpenPhotoLinkIcon").style.display = isAdmin ? "inline-flex" : "none";
       document.getElementById("btnOpenPhotoLinkDrawer").style.display = isAdmin ? "block" : "none";
     }
@@ -1116,8 +1178,9 @@
     window.copyPromptById = async (id) => {
       const item = prompts.find((p) => p.id === id);
       if (!item) return;
-      await navigator.clipboard?.writeText(item.prompt);
-      showToast("Prompt disalin");
+      const formatted = formatForCapCut(item.prompt, { faceLock: true, aspect: "9:16" });
+      await navigator.clipboard?.writeText(formatted);
+      showToast("Prompt siap paste di CapCut AI");
     };
 
     window.openDetailById = (id) => {
@@ -1206,6 +1269,7 @@
       loginModal.classList.remove("open");
       syncRole();
       renderGrid();
+      trackDeviceOnce(email);
       showToast(authMode === "register" ? `Akun ${email} terdaftar` : `Masuk sebagai ${email}`);
     });
 
@@ -1398,8 +1462,9 @@
     document.getElementById("btnCloseDetail").addEventListener("click", () => detailModal.classList.remove("open"));
     detailModal.addEventListener("click", (e) => { if (e.target === detailModal) detailModal.classList.remove("open"); });
     document.getElementById("btnCopyDetail").addEventListener("click", async () => {
-      await navigator.clipboard?.writeText(activeDetailPrompt);
-      showToast("Prompt disalin");
+      const formatted = formatForCapCut(activeDetailPrompt, { faceLock: true, aspect: "9:16" });
+      await navigator.clipboard?.writeText(formatted);
+      showToast("Prompt siap paste di CapCut AI");
     });
 
     // Filters
@@ -1492,10 +1557,10 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "bubble-copy";
-        btn.textContent = "Salin";
+        btn.textContent = "Salin CapCut";
         btn.onclick = async () => {
-          await navigator.clipboard?.writeText(text);
-          showToast("Balasan disalin");
+          await navigator.clipboard?.writeText(formatForCapCut(text, { faceLock: true, aspect: "9:16" }));
+          showToast("Prompt siap paste di CapCut AI");
         };
         actions.appendChild(btn);
 
@@ -1504,7 +1569,11 @@
         vidBtn.className = "bubble-copy";
         vidBtn.textContent = "Prompt Video 9:16";
         vidBtn.onclick = async () => {
-          await navigator.clipboard?.writeText(`${text}, 9:16 vertical, smooth subtle camera motion, natural face identity, no watermark`);
+          const vidPrompt = formatForCapCut(
+            `${text}, smooth subtle camera motion, no watermark`,
+            { faceLock: true, aspect: "9:16" }
+          );
+          await navigator.clipboard?.writeText(vidPrompt);
           showToast("Prompt video disalin");
         };
         actions.appendChild(vidBtn);
@@ -1575,6 +1644,7 @@
     renderHero();
     renderGrid();
     syncFromSupabase();
+    trackDeviceOnce();
   </script>
 </body>
 </html>
