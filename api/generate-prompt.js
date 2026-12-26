@@ -22,17 +22,16 @@ export default async function handler(req, res) {
     style = 'natural candid iPhone photography',
     email = '',
     imageBase64 = null,
-    imageMimeType = null
+    imageMimeType = null,
+    faceBase64 = null,
+    faceMimeType = null,
+    refBase64 = null,
+    refMimeType = null
   } = req.body || {};
 
   const finalIdea = String(idea || topic || '').trim();
-  if (!finalIdea && !imageBase64) {
-    return res.status(400).json({ error: 'Ide prompt atau foto wajib diisi' });
-  }
-
   const authHeader = req.headers.authorization || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
-
   const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey);
 
   let user = null;
@@ -54,30 +53,35 @@ export default async function handler(req, res) {
       p_user_id: user.id,
       p_email: user.email || ''
     });
-
     if (rpcErr || !allowed) {
-      return res.status(402).json({ error: 'Kuota AI habis. Beli 1x AI (Rp1.000) dulu.' });
+      return res.status(402).json({ error: 'Kuota AI habis.' });
     }
   }
 
   const instruction = `
-Buatkan prompt AI foto berdasarkan input:
-- Ide/Pesan: ${finalIdea || 'Analisis foto yang diupload dan buat prompt siap pakai'}
+Kamu adalah prompt engineer untuk face-replacement / ganti wajah AI (CapCut AI, Whisk, Flow).
+Tugas: buat 1 prompt bahasa Inggris yang siap salin, jelas, dan natural untuk mengganti wajah subjek dengan identitas wajah dari foto referensi yang diupload, sambil mempertahankan pose, outfit, pencahayaan, dan latar adegan.
+Jangan memaksa wajah harus menghadap depan jika referensi memiliki sudut menoleh/samping; izinkan sudut wajah mengikuti adegan.
+
+Input user:
+- Catatan/Konsep: ${finalIdea || 'Ganti wajah sesuai foto referensi dengan hasil natural.'}
 - Kategori: ${category}
 - Gaya: ${style}
 
 Balas HANYA JSON valid:
-{"title":"judul singkat","category":"COWOK atau CEWEK","promp":"prompt detail siap pakai"}
+{"title":"judul singkat","category":"COWOK atau CEWEK","promp":"prompt bahasa Inggris siap pakai"}
 `.trim();
 
   const parts = [{ text: instruction }];
-  if (imageBase64 && imageMimeType) {
-    parts.push({
-      inline_data: {
-        mime_type: imageMimeType,
-        data: imageBase64
-      }
-    });
+
+  if (faceBase64 && faceMimeType) {
+    parts.push({ inline_data: { mime_type: faceMimeType, data: faceBase64 } });
+  }
+  if (refBase64 && refMimeType) {
+    parts.push({ inline_data: { mime_type: refMimeType, data: refBase64 } });
+  }
+  if (!faceBase64 && !refBase64 && imageBase64 && imageMimeType) {
+    parts.push({ inline_data: { mime_type: imageMimeType, data: imageBase64 } });
   }
 
   try {
@@ -112,9 +116,8 @@ Balas HANYA JSON valid:
     }
 
     const promptText = parsed.promp || rawText || '';
-
     return res.status(200).json({
-      title: parsed.title || finalIdea.slice(0, 60) || 'Hasil AI',
+      title: parsed.title || finalIdea.slice(0, 60) || 'Prompt Ganti Wajah',
       category: parsed.category === 'CEWEK' ? 'CEWEK' : 'COWOK',
       promp: promptText,
       prompt: promptText,
