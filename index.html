@@ -26,25 +26,25 @@
     }
 
     a { color: inherit; text-decoration: none; }
-    button, textarea, input { font: inherit; }
+    button, textarea, input, select { font: inherit; }
 
     /* Header */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(9, 9, 11, 0.88);
+      background: rgba(9, 9, 11, 0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
     .topbar-inner {
       max-width: 1040px;
       margin: 0 auto;
-      padding: 12px 16px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
     .brand-group {
@@ -62,13 +62,13 @@
     }
     .brand-title {
       font-weight: 700;
-      font-size: 16px;
+      font-size: 15px;
       line-height: 1.15;
     }
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
     .pill-btn {
@@ -76,18 +76,19 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 7px 13px;
-      font-size: 13px;
+      padding: 6px 12px;
+      font-size: 12px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      white-space: nowrap;
     }
     .pill-btn.primary {
       background: var(--accent);
       color: var(--accent-text);
       border-color: var(--accent);
-      font-weight: 600;
+      font-weight: 700;
     }
     .badge-admin {
       background: #1f2937;
@@ -105,7 +106,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.7);
+      background: rgba(0, 0, 0, 0.72);
       z-index: 60;
     }
     .drawer-backdrop.open { display: block; }
@@ -135,14 +136,14 @@
       background: var(--accent);
       color: var(--accent-text);
       border-color: var(--accent);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     /* Container */
     .container {
       max-width: 1040px;
       margin: 0 auto;
-      padding: 18px 16px 56px;
+      padding: 16px 14px 56px;
     }
 
     /* Hero */
@@ -153,7 +154,7 @@
       overflow: hidden;
       background: #0d0d10;
       aspect-ratio: 16 / 9;
-      max-height: 430px;
+      max-height: 410px;
       width: 100%;
     }
     .hero img {
@@ -180,16 +181,13 @@
       color: var(--muted);
       font-weight: 700;
     }
-    .hero-title {
-      font-size: 22px;
-      font-weight: 700;
-    }
+    .hero-title { font-size: 22px; font-weight: 700; }
 
     /* Filters */
     .filters {
       display: flex;
       gap: 8px;
-      margin: 16px 0;
+      margin: 14px 0;
       flex-wrap: wrap;
     }
     .filter-btn {
@@ -212,7 +210,7 @@
     .grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
+      gap: 12px;
     }
     @media (min-width: 768px) {
       .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -240,7 +238,7 @@
       position: absolute;
       top: 10px;
       left: 10px;
-      background: rgba(9, 9, 11, 0.82);
+      background: rgba(9, 9, 11, 0.85);
       border: 1px solid var(--border);
       color: var(--text);
       font-size: 11px;
@@ -256,10 +254,7 @@
       gap: 10px;
       flex: 1;
     }
-    .card-title {
-      font-size: 14px;
-      font-weight: 600;
-    }
+    .card-title { font-size: 14px; font-weight: 600; }
     .card-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -270,8 +265,8 @@
       background: var(--accent);
       color: var(--accent-text);
       border: 0;
-      border-radius: 8px;
-      padding: 8px;
+      border-radius: 9px;
+      padding: 9px 10px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
@@ -280,8 +275,8 @@
       background: var(--panel);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px;
+      border-radius: 9px;
+      padding: 9px 10px;
       font-size: 13px;
       cursor: pointer;
     }
@@ -291,9 +286,9 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.82);
       z-index: 80;
-      padding: 16px;
+      padding: 14px;
       overflow: auto;
     }
     .modal-backdrop.open {
@@ -303,7 +298,9 @@
     }
     .modal {
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow: auto;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -314,7 +311,7 @@
     }
     .modal-head {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
     }
@@ -324,7 +321,7 @@
       display: block;
       margin-bottom: 6px;
     }
-    .textarea, .input {
+    .textarea, .select {
       width: 100%;
       background: var(--bg);
       color: var(--text);
@@ -333,6 +330,61 @@
       padding: 10px 12px;
       font-size: 14px;
     }
+
+    /* Upload box */
+    .upload-box {
+      border: 1px dashed #3f3f46;
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .upload-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .preview-wrap {
+      display: none;
+      align-items: center;
+      gap: 12px;
+    }
+    .preview-wrap.show { display: flex; }
+    .preview-img {
+      width: 72px;
+      height: 88px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    /* Waiting state */
+    .wait-box {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #18181b;
+      border: 1px solid #3f3f46;
+      font-size: 13px;
+    }
+    .wait-box.show { display: flex; }
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid #52525b;
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
     .result-box {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -340,9 +392,10 @@
       padding: 12px;
       font-size: 13px;
       white-space: pre-wrap;
-      min-height: 92px;
+      min-height: 110px;
       color: #e4e4e7;
     }
+
     .toast {
       position: fixed;
       bottom: 18px;
@@ -383,14 +436,14 @@
     </div>
   </header>
 
-  <!-- Sidebar Drawer -->
+  <!-- Drawer -->
   <div id="drawerBackdrop" class="drawer-backdrop">
     <aside class="drawer" role="dialog" aria-label="Menu Navigasi">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
         <strong>Menu</strong>
         <button id="btnCloseDrawer" class="icon-btn" type="button">✕</button>
       </div>
-      <button id="btnOpenAiDrawer" class="drawer-item primary" type="button">AI Generator</button>
+      <button id="btnOpenAiDrawer" class="drawer-item primary" type="button">AI Generator (Upload Foto)</button>
       <button class="drawer-item" type="button" data-filter="all">Katalog Prompt (Semua)</button>
       <button class="drawer-item" type="button" data-filter="cowok">Kategori Cowok</button>
       <button class="drawer-item" type="button" data-filter="cewek">Kategori Cewek</button>
@@ -398,7 +451,7 @@
     </aside>
   </div>
 
-  <!-- Main Content -->
+  <!-- Main -->
   <main class="container">
     <section class="hero">
       <img
@@ -411,7 +464,7 @@
       </div>
     </section>
 
-    <div class="filters" id="filterBar">
+    <div class="filters">
       <button class="filter-btn active" type="button" data-filter="all">Semua</button>
       <button class="filter-btn" type="button" data-filter="cowok">Cowok</button>
       <button class="filter-btn" type="button" data-filter="cewek">Cewek</button>
@@ -431,33 +484,78 @@
         <button id="btnCloseAiModal" class="icon-btn" type="button">✕</button>
       </div>
 
+      <!-- Upload Foto -->
+      <div class="upload-box">
+        <div class="upload-row">
+          <div>
+            <div style="font-size:13px;font-weight:600;">1. Upload Foto Kamu (Opsional / Disarankan)</div>
+            <div style="font-size:11px;color:var(--muted);">AI akan membaca gaya/wajah/suasana foto agar prompt cocok</div>
+          </div>
+          <label class="pill-btn primary" for="photoInput" style="cursor:pointer;">Pilih Foto</label>
+          <input id="photoInput" type="file" accept="image/*" style="display:none;" />
+        </div>
+
+        <div id="previewWrap" class="preview-wrap">
+          <img id="previewImg" class="preview-img" alt="Preview foto" />
+          <div style="flex:1;min-width:0;">
+            <div id="previewName" style="font-size:12px;font-weight:600;word-break:break-all;"></div>
+            <button id="btnClearPhoto" type="button" class="btn-dark" style="margin-top:6px;padding:5px 10px;font-size:12px;">
+              Hapus Foto
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preset & Catatan -->
       <div>
-        <label class="field-label" for="aiTopic">Topik / Konsep Prompt</label>
+        <label class="field-label" for="aiStyle">2. Gaya / Preset</label>
+        <select id="aiStyle" class="select">
+          <option value="Candid iPhone realistis, identitas wajah 100% terjaga">Candid iPhone Realistis</option>
+          <option value="Dark fantasy motion, lighting dramatis, detail tajam">Dark Fantasy Motion</option>
+          <option value="Editorial studio gelap, rim light bersih, tone minimalis">Editorial Studio Gelap</option>
+          <option value="CapCut AI template / automotive cinematic vertical">CapCut / Cinematic</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="field-label" for="aiTopic">3. Catatan Tambahan (Opsional jika sudah upload foto)</label>
         <textarea
           id="aiTopic"
           class="textarea"
-          rows="3"
-          placeholder="Contoh: foto candid iPhone malam hari di jalan kota, lighting neon, identitas wajah 100% konsisten"
+          rows="2"
+          placeholder="Contoh: ganti outfit jadi jaket hitam, latar malam kota, tetap pertahankan wajah"
         ></textarea>
       </div>
 
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button id="btnGenerate" class="btn-light" type="button" style="flex:1;padding:10px 14px;">
-          Generate Prompt
-        </button>
-        <button id="btnCopyAiResult" class="btn-dark" type="button" style="padding:10px 14px;">
-          Salin Hasil
-        </button>
+      <!-- Status Menunggu -->
+      <div id="waitBox" class="wait-box">
+        <div class="spinner"></div>
+        <div id="waitText">Sedang menganalisis foto &amp; membuat prompt... (0s)</div>
       </div>
 
+      <button id="btnGenerate" class="btn-light" type="button" style="padding:11px 14px;">
+        Generate Prompt
+      </button>
+
+      <!-- Hasil -->
       <div>
-        <label class="field-label" for="aiOutput">Hasil Prompt</label>
-        <div id="aiOutput" class="result-box">Belum ada hasil. Masukkan topik lalu klik Generate Prompt.</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
+          <label class="field-label" for="aiOutput" style="margin:0;">4. Hasil Prompt</label>
+          <div style="display:flex;gap:6px;">
+            <button id="btnCopyAiResult" class="btn-light" type="button" style="padding:6px 12px;font-size:12px;">
+              Salin Prompt
+            </button>
+            <button id="btnClearResult" class="btn-dark" type="button" style="padding:6px 12px;font-size:12px;">
+              Reset
+            </button>
+          </div>
+        </div>
+        <div id="aiOutput" class="result-box">Upload foto lalu klik Generate Prompt, tunggu beberapa detik, lalu salin hasilnya.</div>
       </div>
     </div>
   </div>
 
-  <!-- Detail Prompt Modal -->
+  <!-- Detail Modal -->
   <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal">
       <div class="modal-head">
@@ -465,7 +563,10 @@
         <button id="btnCloseDetail" class="icon-btn" type="button">✕</button>
       </div>
       <div id="detailPromptText" class="result-box"></div>
-      <button id="btnCopyDetail" class="btn-light" type="button" style="padding:10px;">Salin Prompt</button>
+      <div style="display:flex;gap:8px;">
+        <button id="btnCopyDetail" class="btn-light" type="button" style="flex:1;padding:10px;">Salin Prompt</button>
+        <button id="btnUseInAi" class="btn-dark" type="button" style="padding:10px 14px;">Pakai di AI</button>
+      </div>
     </div>
   </div>
 
@@ -481,7 +582,7 @@
         category: "cowok",
         tag: "COWOK",
         image: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=800&q=80",
-        prompt: "Candid iPhone portrait of a young Indonesian man with dark blue-tinted hair wearing a charcoal hoodie, natural outdoor daylight, shallow depth of field, sharp facial identity, film grain."
+        prompt: "Candid iPhone portrait of a young Indonesian man with dark blue-tinted hair wearing a charcoal hoodie, natural outdoor daylight, shallow depth of field, 100% preserved facial identity, film grain."
       },
       {
         id: 2,
@@ -502,6 +603,10 @@
     ];
 
     let currentFilter = "all";
+    let uploadedPhotoBase64 = "";
+    let uploadedPhotoMime = "";
+    let activeDetailPrompt = "";
+    let waitTimer = null;
 
     const toastEl = document.getElementById("toast");
     function showToast(msg) {
@@ -561,23 +666,23 @@
     window.openDetailById = (id) => {
       const item = PROMPTS.find((p) => p.id === id);
       if (!item) return;
+      activeDetailPrompt = item.prompt;
       document.getElementById("detailTitle").textContent = item.title;
       document.getElementById("detailPromptText").textContent = item.prompt;
       document.getElementById("detailModal").classList.add("open");
     };
 
-    // Drawer controls
+    // Drawer
     const drawerBackdrop = document.getElementById("drawerBackdrop");
     const openDrawer = () => drawerBackdrop.classList.add("open");
     const closeDrawer = () => drawerBackdrop.classList.remove("open");
-
     document.getElementById("btnDrawer").addEventListener("click", openDrawer);
     document.getElementById("btnCloseDrawer").addEventListener("click", closeDrawer);
     drawerBackdrop.addEventListener("click", (e) => {
       if (e.target === drawerBackdrop) closeDrawer();
     });
 
-    // AI Modal controls
+    // AI Modal
     const aiModal = document.getElementById("aiModal");
     const openAiModal = () => {
       closeDrawer();
@@ -585,7 +690,6 @@
       aiModal.classList.add("open");
     };
     const closeAiModal = () => aiModal.classList.remove("open");
-
     document.getElementById("btnOpenAiTop").addEventListener("click", openAiModal);
     document.getElementById("btnOpenAiDrawer").addEventListener("click", openAiModal);
     document.getElementById("btnCloseAiModal").addEventListener("click", closeAiModal);
@@ -593,19 +697,58 @@
       if (e.target === aiModal) closeAiModal();
     });
 
-    // Detail Modal controls
+    // Detail Modal
     const detailModal = document.getElementById("detailModal");
     document.getElementById("btnCloseDetail").addEventListener("click", () => detailModal.classList.remove("open"));
     detailModal.addEventListener("click", (e) => {
       if (e.target === detailModal) detailModal.classList.remove("open");
     });
     document.getElementById("btnCopyDetail").addEventListener("click", async () => {
-      const txt = document.getElementById("detailPromptText").textContent || "";
-      await navigator.clipboard?.writeText(txt);
+      await navigator.clipboard?.writeText(activeDetailPrompt);
       showToast("Prompt disalin");
     });
+    document.getElementById("btnUseInAi").addEventListener("click", () => {
+      document.getElementById("aiTopic").value = activeDetailPrompt;
+      detailModal.classList.remove("open");
+      openAiModal();
+    });
 
-    // Filter controls
+    // Upload Foto
+    const photoInput = document.getElementById("photoInput");
+    const previewWrap = document.getElementById("previewWrap");
+    const previewImg = document.getElementById("previewImg");
+    const previewName = document.getElementById("previewName");
+
+    photoInput.addEventListener("change", () => {
+      const file = photoInput.files?.[0];
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        showToast("Ukuran foto maks 5MB");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || "");
+        const parts = dataUrl.split(",");
+        uploadedPhotoMime = file.type || "image/jpeg";
+        uploadedPhotoBase64 = parts[1] || "";
+        previewImg.src = dataUrl;
+        previewName.textContent = file.name;
+        previewWrap.classList.add("show");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("btnClearPhoto").addEventListener("click", () => {
+      photoInput.value = "";
+      uploadedPhotoBase64 = "";
+      uploadedPhotoMime = "";
+      previewImg.src = "";
+      previewName.textContent = "";
+      previewWrap.classList.remove("show");
+    });
+
+    // Filter
     document.querySelectorAll("[data-filter]").forEach((btn) => {
       btn.addEventListener("click", () => {
         currentFilter = btn.dataset.filter;
@@ -617,38 +760,85 @@
       });
     });
 
-    // Generate AI Prompt
+    // Wait timer
+    function startWaiting() {
+      const waitBox = document.getElementById("waitBox");
+      const waitText = document.getElementById("waitText");
+      const genBtn = document.getElementById("btnGenerate");
+      let sec = 0;
+      genBtn.disabled = true;
+      waitBox.classList.add("show");
+      waitText.textContent = `Menunggu hasil AI... (${sec}s)`;
+      clearInterval(waitTimer);
+      waitTimer = setInterval(() => {
+        sec += 1;
+        waitText.textContent = `Menunggu hasil AI... (${sec}s)`;
+      }, 1000);
+    }
+
+    function stopWaiting() {
+      clearInterval(waitTimer);
+      document.getElementById("waitBox").classList.remove("show");
+      document.getElementById("btnGenerate").disabled = false;
+    }
+
+    // Generate
     document.getElementById("btnGenerate").addEventListener("click", async () => {
-      const topic = document.getElementById("aiTopic").value.trim();
+      const style = document.getElementById("aiStyle").value;
+      const note = document.getElementById("aiTopic").value.trim();
       const out = document.getElementById("aiOutput");
-      if (!topic) {
-        out.textContent = "Isi topik/konsepnya dulu.";
+
+      if (!uploadedPhotoBase64 && !note) {
+        out.textContent = "Upload foto dulu atau tulis catatan konsepnya.";
         return;
       }
 
-      out.textContent = "Generating prompt via /api/generate-prompt...";
+      startWaiting();
+      out.textContent = "Sedang memproses di server...";
+
       try {
         const email = getSessionEmail();
+        const topic = [
+          `Gaya: ${style}`,
+          note ? `Catatan user: ${note}` : "Analisis foto yang diupload dan buat prompt siap pakai.",
+          uploadedPhotoBase64 ? "Referensi foto terlampir: jaga identitas wajah/subjek konsisten." : ""
+        ].filter(Boolean).join("\n");
+
         const res = await fetch("/api/generate-prompt", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ topic, email })
+          body: JSON.stringify({
+            topic,
+            email,
+            imageBase64: uploadedPhotoBase64 || null,
+            imageMimeType: uploadedPhotoMime || null
+          })
         });
+
         const data = await res.json();
         if (!res.ok) {
-          out.textContent = `Error (${res.status}): ${data.error || "Gagal memproses AI"}`;
+          out.textContent = `Error (${res.status}): ${data.error || "Gagal generate prompt"}`;
           return;
         }
         out.textContent = data.prompt || JSON.stringify(data, null, 2);
+        showToast("Prompt selesai dibuat");
       } catch (err) {
-        out.textContent = `Gagal terhubung ke server: ${err.message}`;
+        out.textContent = `Gagal terhubung ke /api/generate-prompt: ${err.message}`;
+      } finally {
+        stopWaiting();
       }
     });
 
     document.getElementById("btnCopyAiResult").addEventListener("click", async () => {
       const text = document.getElementById("aiOutput").textContent || "";
+      if (!text.trim()) return;
       await navigator.clipboard?.writeText(text);
-      showToast("Hasil AI disalin");
+      showToast("Prompt disalin");
+    });
+
+    document.getElementById("btnClearResult").addEventListener("click", () => {
+      document.getElementById("aiOutput").textContent =
+        "Upload foto lalu klik Generate Prompt, tunggu beberapa detik, lalu salin hasilnya.";
     });
 
     document.getElementById("btnAccountInfo").addEventListener("click", () => {
