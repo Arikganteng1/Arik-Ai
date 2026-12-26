@@ -1,0 +1,49 @@
+const ADMIN_EMAIL = 'arikstor999@gmail.com';
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+
+  const geminiKey = process.env.GEMINI_API_KEY;
+  if (!geminiKey) return res.status(500).json({ error: 'GEMINI_API_KEY belum ada' });
+
+  const { prompt = '', email = '', imageBase64 = null, imageMimeType = null } = req.body || {};
+  const isAdmin = String(email).trim().toLowerCase() === ADMIN_EMAIL;
+  const auth = req.headers.authorization || '';
+
+  if (!isAdmin && !auth.startsWith('Bearer ')) {
+    return res.status(401).json({ error: 'Token login tidak ada' });
+  }
+
+  const parts = [{ text: String(prompt || 'Buat foto realistis dari referensi.').trim() }];
+  if (imageBase64 && imageMimeType) {
+    parts.push({ inline_data: { mime_type: imageMimeType, data: imageBase64 } });
+  }
+
+  try {
+    const r = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(geminiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
+        })
+      }
+    );
+    const data = await r.json();
+    if (!r.ok) return res.status(r.status).json({ error: data?.error?.message || 'Gagal gambar' });
+
+    const resParts = data?.candidates?.[0]?.content?.parts || [];
+    const img = resParts.find((p) => p.inlineData?.data || p.inline_data?.data);
+    const b64 = img?.inlineData?.data || img?.inline_data?.data || '';
+    const mime = img?.inlineData?.mimeType || img?.inline_data?.mime_type || 'image/png';
+    const text = resParts.map((p) => p.text).filter(Boolean).join('\n');
+
+    if (!b64) return res.status(502).json({ error: text || 'Model tidak kirim gambar' });
+    return res.status(200).json({ imageUrl: `data:${mime};base64,${b64}`, text });
+  } catch (e) {
+    return res.status(500).json({ error: e.message || 'Server error' });
+  }
+}
+
