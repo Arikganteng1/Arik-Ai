@@ -49,7 +49,6 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: 'Token login tidak ada' });
   }
 
-  // Potong kredit hanya untuk user biasa (admin bypass)
   if (!isAdmin && user?.id) {
     const { data: allowed, error: rpcErr } = await supabaseAdmin.rpc('consume_ai_credit', {
       p_user_id: user.id,
@@ -83,7 +82,7 @@ Balas HANYA JSON valid:
 
   try {
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(geminiKey)}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
