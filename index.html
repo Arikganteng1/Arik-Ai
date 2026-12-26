@@ -571,6 +571,7 @@
         <button id="btnCloseDrawer" class="icon-btn" type="button">✕</button>
       </div>
       <button id="btnOpenChatDrawer" class="drawer-item primary" type="button">Chat AI</button>
+      <button id="btnOpenAuthDrawer" class="drawer-item" type="button">Daftar / Masuk Akun</button>
       <button id="btnOpenPhotoLinkDrawer" class="drawer-item" type="button">Photo to Link</button>
       <button id="btnOpenOwnerDrawer" class="drawer-item" type="button">Menu Owner (Tambah Foto dll)</button>
       <a class="drawer-item" href="https://whatsapp.com/channel" target="_blank" rel="noopener">Saluran WA</a>
@@ -628,23 +629,36 @@
     <section id="catalogGrid" class="grid"></section>
   </main>
 
-  <!-- Login Modal -->
-  <div id="loginModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Masuk Akun">
+  <!-- Login / Register Modal -->
+  <div id="loginModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Masuk atau Daftar">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div>
-          <h2 style="font-size:17px;">Masuk</h2>
-          <p style="font-size:12px;color:var(--muted);">Gunakan email akun untuk masuk kembali</p>
+          <h2 id="authModalTitle" style="font-size:17px;">Masuk</h2>
+          <p id="authModalSub" style="font-size:12px;color:var(--muted);">Gunakan email akun untuk masuk kembali</p>
         </div>
         <button id="btnCloseLogin" class="icon-btn" type="button">✕</button>
       </div>
 
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button id="tabModeLogin" class="btn-light" type="button">Masuk</button>
+        <button id="tabModeRegister" class="btn-dark" type="button">Daftar</button>
+      </div>
+
       <form id="loginForm" style="display:flex;flex-direction:column;gap:10px;">
+        <div id="registerNameWrap" style="display:none;">
+          <label class="field-label" for="registerName">Nama / Handle</label>
+          <input id="registerName" class="field-input" type="text" placeholder="Contoh: Arik / Riexx" />
+        </div>
         <div>
           <label class="field-label" for="loginEmail">Email</label>
           <input id="loginEmail" class="field-input" type="email" placeholder="arikstor999@gmail.com" required />
         </div>
-        <button class="btn-light" type="submit" style="padding:10px;">Masuk Sekarang</button>
+        <div id="registerPassWrap" style="display:none;">
+          <label class="field-label" for="registerPass">Password (opsional untuk lokal)</label>
+          <input id="registerPass" class="field-input" type="password" placeholder="Minimal 6 karakter" />
+        </div>
+        <button id="authSubmitBtn" class="btn-light" type="submit" style="padding:10px;">Masuk Sekarang</button>
       </form>
     </div>
   </div>
@@ -796,6 +810,7 @@
     const STORAGE_KEY_INIT = "arik_ai_catalog_initialized_v1";
     const STORAGE_KEY_HERO = "arik_ai_hero_v1";
     const LOGGED_OUT_KEY = "arik_ai_logged_out";
+    const USERS_KEY = "arik_ai_users_v1";
 
     const DEFAULT_PROMPTS = [
       {
@@ -895,6 +910,7 @@
     let photoMime = "";
     let ownerUploadedImage = "";
     let waitTimer = null;
+    let authMode = "login";
 
     const toastEl = document.getElementById("toast");
     function showToast(msg) {
@@ -934,7 +950,7 @@
         ? "Mode Admin: tanpa potong kredit"
         : isLoggedIn
           ? `Akun User (${email}): memakai kredit AI`
-          : "Mode Guest: silakan klik Masuk untuk akses penuh";
+          : "Mode Guest: silakan klik Masuk atau Daftar";
 
       document.getElementById("btnOpenOwnerIcon").style.display = isAdmin ? "inline-flex" : "none";
       document.getElementById("btnOpenOwnerDrawer").style.display = isAdmin ? "block" : "none";
@@ -1140,25 +1156,57 @@
     document.getElementById("btnCloseDrawer").addEventListener("click", closeDrawer);
     drawerBackdrop.addEventListener("click", (e) => { if (e.target === drawerBackdrop) closeDrawer(); });
 
-    // Login Modal
+    // Login / Register Modal
     const loginModal = document.getElementById("loginModal");
-    document.getElementById("btnLogin").addEventListener("click", () => {
-      document.getElementById("loginEmail").value = ADMIN_EMAIL;
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isReg = mode === "register";
+      document.getElementById("authModalTitle").textContent = isReg ? "Daftar Akun" : "Masuk";
+      document.getElementById("authModalSub").textContent = isReg
+        ? "Buat akun baru untuk akses katalog & chat AI"
+        : "Gunakan email akun untuk masuk kembali";
+      document.getElementById("registerNameWrap").style.display = isReg ? "block" : "none";
+      document.getElementById("registerPassWrap").style.display = isReg ? "block" : "none";
+      document.getElementById("authSubmitBtn").textContent = isReg ? "Daftar & Masuk" : "Masuk Sekarang";
+      document.getElementById("tabModeLogin").className = isReg ? "btn-dark" : "btn-light";
+      document.getElementById("tabModeRegister").className = isReg ? "btn-light" : "btn-dark";
+    }
+
+    function openAuthModal(mode = "login") {
+      closeDrawer();
+      setAuthMode(mode);
+      document.getElementById("loginEmail").value = mode === "login" ? ADMIN_EMAIL : "";
       loginModal.classList.add("open");
-    });
+    }
+
+    document.getElementById("btnLogin").addEventListener("click", () => openAuthModal("login"));
+    document.getElementById("btnOpenAuthDrawer").addEventListener("click", () => openAuthModal("register"));
+    document.getElementById("tabModeLogin").addEventListener("click", () => setAuthMode("login"));
+    document.getElementById("tabModeRegister").addEventListener("click", () => setAuthMode("register"));
     document.getElementById("btnCloseLogin").addEventListener("click", () => loginModal.classList.remove("open"));
     loginModal.addEventListener("click", (e) => { if (e.target === loginModal) loginModal.classList.remove("open"); });
 
     document.getElementById("loginForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const email = String(document.getElementById("loginEmail").value || "").trim().toLowerCase();
+      const name = String(document.getElementById("registerName")?.value || "").trim();
       if (!email) return;
+
+      if (authMode === "register") {
+        try {
+          const users = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+          users.push({ email, name: name || email.split("@")[0], createdAt: Date.now() });
+          localStorage.setItem(USERS_KEY, JSON.stringify(users));
+        } catch {}
+      }
+
       localStorage.removeItem(LOGGED_OUT_KEY);
       localStorage.setItem("arik_ai_email", email);
+      if (name) localStorage.setItem("arik_ai_name", name);
       loginModal.classList.remove("open");
       syncRole();
       renderGrid();
-      showToast(`Masuk sebagai ${email}`);
+      showToast(authMode === "register" ? `Akun ${email} terdaftar` : `Masuk sebagai ${email}`);
     });
 
     // Logout
