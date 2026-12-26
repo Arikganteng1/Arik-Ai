@@ -30,8 +30,14 @@ export default async function handler(req, res) {
   } = req.body || {};
 
   const finalIdea = String(idea || topic || '').trim();
+  const hasAnyImage = Boolean(imageBase64 || faceBase64 || refBase64);
+  if (!finalIdea && !hasAnyImage) {
+    return res.status(400).json({ error: 'Ide prompt atau foto wajib diisi' });
+  }
+
   const authHeader = req.headers.authorization || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+
   const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey);
 
   let user = null;
@@ -53,23 +59,27 @@ export default async function handler(req, res) {
       p_user_id: user.id,
       p_email: user.email || ''
     });
+
     if (rpcErr || !allowed) {
-      return res.status(402).json({ error: 'Kuota AI habis.' });
+      return res.status(402).json({ error: 'Kuota AI habis. Beli 1x AI (Rp1.000) dulu.' });
     }
   }
 
   const instruction = `
-Kamu adalah prompt engineer untuk face-replacement / ganti wajah AI (CapCut AI, Whisk, Flow).
-Tugas: buat 1 prompt bahasa Inggris yang siap salin, jelas, dan natural untuk mengganti wajah subjek dengan identitas wajah dari foto referensi yang diupload, sambil mempertahankan pose, outfit, pencahayaan, dan latar adegan.
-Jangan memaksa wajah harus menghadap depan jika referensi memiliki sudut menoleh/samping; izinkan sudut wajah mengikuti adegan.
+Lihat foto yang dikirim sebagai sumber fakta utama (jangan mengarang detail yang tidak ada di foto).
+Aturan kerja:
+1. Jika ada 2 foto: anggap foto pertama sebagai identitas wajah (FACE SOURCE) dan foto kedua sebagai adegan/pakaian/pose (REFERENCE SCENE).
+2. Jika ada 1 foto: ekstrak fakta nyata dari foto tersebut (jenis & warna baju, tekstur kain, aksesori, pose tubuh, sudut kamera, ekspresi, pencahayaan, dan latar belakang).
+3. Susun 1 prompt bahasa Inggris yang akurat dan siap salin untuk CapCut AI, Whisk, atau Flow.
+4. Jika user meminta ganti wajah/identitas, kunci identitas wajah asli (proporsi mata, hidung, bibir, warna kulit leher) dan biarkan sudut wajah mengikuti pose adegan tanpa memaksa harus menghadap depan.
+5. Jangan ubah baju, pose, tangan, framing, atau latar kecuali user meminta perubahan di catatan.
 
-Input user:
-- Catatan/Konsep: ${finalIdea || 'Ganti wajah sesuai foto referensi dengan hasil natural.'}
-- Kategori: ${category}
-- Gaya: ${style}
+Catatan user: ${finalIdea || 'Buat prompt akurat sesuai baju, pose, dan suasana foto ini.'}
+Kategori: ${category}
+Gaya: ${style}
 
 Balas HANYA JSON valid:
-{"title":"judul singkat","category":"COWOK atau CEWEK","promp":"prompt bahasa Inggris siap pakai"}
+{"title":"judul singkat","category":"COWOK atau CEWEK","promp":"prompt detail akurat sesuai foto"}
 `.trim();
 
   const parts = [{ text: instruction }];
@@ -92,7 +102,10 @@ Balas HANYA JSON valid:
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: [{ parts }],
-          generationConfig: { responseMimeType: 'application/json' }
+          generationConfig: {
+            temperature: 0.25,
+            responseMimeType: 'application/json'
+          }
         })
       }
     );
@@ -116,8 +129,9 @@ Balas HANYA JSON valid:
     }
 
     const promptText = parsed.promp || rawText || '';
+
     return res.status(200).json({
-      title: parsed.title || finalIdea.slice(0, 60) || 'Prompt Ganti Wajah',
+      title: parsed.title || finalIdea.slice(0, 60) || 'Prompt Akurat',
       category: parsed.category === 'CEWEK' ? 'CEWEK' : 'COWOK',
       promp: promptText,
       prompt: promptText,
