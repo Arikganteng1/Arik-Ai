@@ -90,6 +90,20 @@
     .gate-actions .btn-primary,
     .gate-actions .btn-ghost { flex: 1; min-width: 170px; padding: 11px 14px; }
 
+    /* Auth Lock Notice */
+    .auth-gate {
+      max-width: 480px;
+      margin: 28px auto;
+      padding: 22px;
+      background: #141820;
+      border: 1px solid #283040;
+      border-radius: 16px;
+      text-align: center;
+    }
+    .auth-gate.hidden { display: none; }
+    .auth-gate h2 { margin: 0 0 8px; font-size: 19px; }
+    .auth-gate p { margin: 0 0 16px; font-size: 13px; color: #9ca3af; line-height: 1.55; }
+
     .layout { display: flex; min-height: calc(100vh - 59px); }
     .layout.hidden { display: none; }
     aside {
@@ -359,7 +373,7 @@
     </div>
     <div class="header-actions">
       <a class="btn-ghost" href="https://whatsapp.com/channel/0029VbEAb3pHFxP66oemAZ2H" target="_blank" rel="noopener noreferrer">Saluran WA</a>
-      <span id="userBadge" class="badge">Guest</span>
+      <span id="userBadge" class="badge" style="display:none;">MEMBER</span>
       <button id="openAuthBtn" class="btn-primary" type="button">Login</button>
       <button id="logoutBtn" class="btn-ghost" type="button" style="display:none;">Keluar</button>
     </div>
@@ -368,11 +382,18 @@
   <section id="channelGate" class="channel-gate">
     <span class="badge" style="margin-bottom:10px;display:inline-block;">Langkah Awal</span>
     <h1>Gabung Saluran WhatsApp Dulu</h1>
-    <p>Untuk update prompt terbaru, info rilis, dan akses katalog, ikuti saluran WhatsApp resmi terlebih dahulu lalu lanjutkan ke katalog.</p>
+    <p>Untuk update prompt terbaru, info rilis, dan akses katalog, ikuti saluran WhatsApp resmi terlebih dahulu lalu lanjutkan ke login akun.</p>
     <div class="gate-actions">
       <a id="joinChannelBtn" class="btn-primary" href="https://whatsapp.com/channel/0029VbEAb3pHFxP66oemAZ2H" target="_blank" rel="noopener noreferrer">Gabung Saluran</a>
-      <button id="continueCatalogBtn" class="btn-ghost" type="button">Sudah Gabung → Katalog</button>
+      <button id="continueCatalogBtn" class="btn-ghost" type="button">Sudah Gabung → Login</button>
     </div>
+  </section>
+
+  <section id="authGate" class="auth-gate hidden">
+    <span class="badge" style="margin-bottom:10px;display:inline-block;">Khusus Akun Terdaftar</span>
+    <h2>Login Diperlukan</h2>
+    <p>Akses tamu dinonaktifkan. Silakan login menggunakan akun Supabase Anda untuk membuka katalog prompt.</p>
+    <button id="authGateLoginBtn" class="btn-primary" type="button" style="width:100%;">Masuk Akun</button>
   </section>
 
   <div id="appLayout" class="layout hidden">
@@ -384,7 +405,7 @@
       <a class="nav-item" href="https://whatsapp.com/channel/0029VbEAb3pHFxP66oemAZ2H" target="_blank" rel="noopener noreferrer">Saluran WhatsApp ↗</a>
 
       <div class="account-box">
-        <div><strong>Role:</strong> <span id="sideLevel">GUEST</span></div>
+        <div><strong>Role:</strong> <span id="sideLevel">-</span></div>
         <div><strong>UID:</strong> <span id="sideUid">-</span></div>
       </div>
     </aside>
@@ -470,9 +491,9 @@
 
       <section id="accountView" class="panel form-panel">
         <h2 style="margin:0 0 12px;font-size:19px;">Informasi Akun</h2>
-        <p><strong>Email:</strong> <span id="accEmail">Belum login</span></p>
+        <p><strong>Email:</strong> <span id="accEmail">-</span></p>
         <p><strong>UID:</strong> <span id="accUid">-</span></p>
-        <p><strong>Role:</strong> <span id="accLevel">GUEST</span></p>
+        <p><strong>Role:</strong> <span id="accLevel">-</span></p>
       </section>
     </main>
   </div>
@@ -508,6 +529,7 @@
           <input id="authPassword" type="password" required minlength="6" placeholder="Minimal 6 karakter" />
         </div>
         <button id="authSubmitBtn" class="btn-primary" style="width:100%;" type="submit">Masuk</button>
+        <button id="forgotBtn" class="btn-ghost" type="button" style="width:100%;margin-top:8px;">Lupa password?</button>
         <div id="authMsg" class="msg"></div>
       </form>
     </div>
@@ -530,22 +552,13 @@
     let allItems = [];
     let activeFilter = 'all';
     let previewPromptRaw = '';
+    let catalogLoaded = false;
 
     const channelGate = document.getElementById('channelGate');
+    const authGate = document.getElementById('authGate');
     const appLayout = document.getElementById('appLayout');
     const continueCatalogBtn = document.getElementById('continueCatalogBtn');
-
-    function syncChannelGate(user) {
-      const isAdminUser = (user?.email || '').toLowerCase() === ADMIN_EMAIL;
-      const joined = localStorage.getItem(CHANNEL_STORAGE_KEY) === '1' || isAdminUser;
-      channelGate.classList.toggle('hidden', joined);
-      appLayout.classList.toggle('hidden', !joined);
-    }
-
-    continueCatalogBtn.addEventListener('click', () => {
-      localStorage.setItem(CHANNEL_STORAGE_KEY, '1');
-      syncChannelGate(currentUser);
-    });
+    const authGateLoginBtn = document.getElementById('authGateLoginBtn');
 
     const sidebar = document.getElementById('sidebar');
     const menuBtn = document.getElementById('menuBtn');
@@ -558,6 +571,7 @@
     const tabLogin = document.getElementById('tabLogin');
     const tabRegister = document.getElementById('tabRegister');
     const authSubmitBtn = document.getElementById('authSubmitBtn');
+    const forgotBtn = document.getElementById('forgotBtn');
     const authForm = document.getElementById('authForm');
     const authMsg = document.getElementById('authMsg');
     const listEl = document.getElementById('list');
@@ -567,6 +581,30 @@
     const previewTitle = document.getElementById('previewTitle');
     const previewText = document.getElementById('previewText');
     const previewCopyBtn = document.getElementById('previewCopyBtn');
+
+    function syncGates(user) {
+      const isAdminUser = (user?.email || '').toLowerCase() === ADMIN_EMAIL;
+      const joined = localStorage.getItem(CHANNEL_STORAGE_KEY) === '1' || isAdminUser;
+      const hasSession = Boolean(user);
+
+      channelGate.classList.toggle('hidden', joined);
+      authGate.classList.toggle('hidden', !(joined && !hasSession));
+      appLayout.classList.toggle('hidden', !(joined && hasSession));
+    }
+
+    continueCatalogBtn.addEventListener('click', () => {
+      localStorage.setItem(CHANNEL_STORAGE_KEY, '1');
+      syncGates(currentUser);
+      if (!currentUser) {
+        authMsg.textContent = '';
+        authModal.classList.add('open');
+      }
+    });
+
+    authGateLoginBtn.addEventListener('click', () => {
+      authMsg.textContent = '';
+      authModal.classList.add('open');
+    });
 
     menuBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
 
@@ -647,7 +685,7 @@
           return;
         }
         authMsg.textContent = 'Berhasil login.';
-        setTimeout(() => authModal.classList.remove('open'), 500);
+        setTimeout(() => authModal.classList.remove('open'), 400);
       } else {
         const { error } = await supabase.auth.signUp({ email, password });
         if (error) {
@@ -658,8 +696,28 @@
       }
     });
 
+    forgotBtn.addEventListener('click', async () => {
+      const email = document.getElementById('authEmail').value.trim();
+      if (!email) {
+        authMsg.textContent = 'Isi dulu email kamu di kolom Email.';
+        return;
+      }
+      authMsg.textContent = 'Mengirim link reset...';
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + window.location.pathname
+      });
+      if (error) {
+        authMsg.textContent = 'Gagal kirim: ' + error.message;
+        return;
+      }
+      authMsg.textContent = 'Link reset terkirim! Cek inbox atau Spam.';
+    });
+
     logoutBtn.addEventListener('click', async () => {
       await supabase.auth.signOut();
+      allItems = [];
+      catalogLoaded = false;
+      listEl.innerHTML = '';
       switchView('listView');
     });
 
@@ -668,12 +726,32 @@
       const email = (user?.email || '').toLowerCase();
       isAdmin = email === ADMIN_EMAIL;
       const uid = user?.id || '-';
-      const level = !user ? 'GUEST' : isAdmin ? 'ADMIN / VIP' : 'MEMBER';
+      const badgeEl = document.getElementById('userBadge');
 
-      document.getElementById('userBadge').textContent = user ? (isAdmin ? 'ADMIN' : email) : 'Guest';
+      if (!user) {
+        badgeEl.style.display = 'none';
+        document.getElementById('sideLevel').textContent = '-';
+        document.getElementById('sideUid').textContent = '-';
+        document.getElementById('accEmail').textContent = '-';
+        document.getElementById('accUid').textContent = '-';
+        document.getElementById('accLevel').textContent = '-';
+        navUploadBtn.style.display = 'none';
+        navAddBtn.style.display = 'none';
+        openAuthBtn.style.display = 'inline-block';
+        logoutBtn.style.display = 'none';
+        allItems = [];
+        catalogLoaded = false;
+        listEl.innerHTML = '';
+        syncGates(null);
+        return;
+      }
+
+      const level = isAdmin ? 'ADMIN / VIP' : 'MEMBER';
+      badgeEl.style.display = 'inline-block';
+      badgeEl.textContent = isAdmin ? 'ADMIN' : email;
       document.getElementById('sideLevel').textContent = level;
-      document.getElementById('sideUid').textContent = uid === '-' ? '-' : uid.slice(0, 8) + '...';
-      document.getElementById('accEmail').textContent = user?.email || 'Belum login';
+      document.getElementById('sideUid').textContent = uid.slice(0, 8) + '...';
+      document.getElementById('accEmail').textContent = user.email;
       document.getElementById('accUid').textContent = uid;
       document.getElementById('accLevel').textContent = level;
 
@@ -683,14 +761,31 @@
         switchView('listView');
       }
 
-      openAuthBtn.style.display = user ? 'none' : 'inline-block';
-      logoutBtn.style.display = user ? 'inline-block' : 'none';
+      openAuthBtn.style.display = 'none';
+      logoutBtn.style.display = 'inline-block';
 
-      syncChannelGate(user);
+      syncGates(user);
+      if (!catalogLoaded) {
+        fetchPrompts();
+      }
     }
 
-    supabase.auth.onAuthStateChange((_event, session) => {
+    supabase.auth.onAuthStateChange(async (event, session) => {
       syncUserUI(session?.user || null);
+
+      if (event === 'PASSWORD_RECOVERY') {
+        const newPassword = prompt('Masukkan password baru (minimal 6 karakter):');
+        if (!newPassword || newPassword.length < 6) {
+          alert('Password minimal 6 karakter.');
+          return;
+        }
+        const { error } = await supabase.auth.updateUser({ password: newPassword });
+        if (error) {
+          alert('Gagal ganti password: ' + error.message);
+        } else {
+          alert('Password berhasil diganti! Kamu sudah bisa login pakai password baru.');
+        }
+      }
     });
 
     const { data: sessionData } = await supabase.auth.getSession();
@@ -786,6 +881,9 @@
     }
 
     async function fetchPrompts() {
+      if (!currentUser) return;
+      listEl.innerHTML = '<p class="badge">Memuat katalog...</p>';
+
       const { data, error } = await supabase
         .from('promt_items')
         .select('id, title, category, image_url, promp, created_at')
@@ -797,6 +895,7 @@
       }
 
       allItems = data || [];
+      catalogLoaded = true;
       renderCatalog();
     }
 
@@ -887,8 +986,6 @@
         listEl.appendChild(card);
       }
     }
-
-    fetchPrompts();
   </script>
 </body>
 </html>
