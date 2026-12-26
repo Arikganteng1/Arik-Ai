@@ -85,12 +85,6 @@
       align-items: center;
       white-space: nowrap;
     }
-    .pill-btn.primary {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
-      font-weight: 700;
-    }
     .badge-admin {
       background: #141418;
       color: #a1a1aa;
@@ -258,6 +252,16 @@
     }
     @media (min-width: 768px) {
       .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
     }
     .card {
       background: var(--card);
@@ -488,14 +492,6 @@
       color: var(--muted);
       flex-wrap: wrap;
     }
-    .mode-select {
-      background: var(--panel);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 4px 8px;
-      font-size: 12px;
-    }
     .chat-row {
       display: flex;
       gap: 8px;
@@ -699,7 +695,7 @@
       </div>
 
       <div id="chatLog" class="chat-log">
-        <div class="bubble-ai">Upload foto atau ketik ide, tunggu balasan AI, lalu unduh foto atau salin prompt.</div>
+        <div class="bubble-ai">Kirim foto referensi atau ide, tunggu balasan AI, lalu salin prompt ganti wajahnya.</div>
       </div>
 
       <div class="chat-foot">
@@ -708,15 +704,11 @@
             <span id="chatPhotoLabel">+ Foto</span>
             <input id="chatFile" type="file" accept="image/*" style="display:none;" />
           </label>
-          <select id="chatMode" class="mode-select" aria-label="Mode output">
-            <option value="image">Generate Foto</option>
-            <option value="prompt">Generate Prompt</option>
-          </select>
           <span id="chatWait"></span>
         </div>
 
         <div class="chat-row">
-          <input id="chatInput" class="chat-input" type="text" placeholder="Ketik pesan / ide foto..." />
+          <input id="chatInput" class="chat-input" type="text" placeholder="Ketik catatan ganti wajah..." />
           <button id="chatSend" class="chat-send" type="button">Kirim</button>
         </div>
       </div>
@@ -728,6 +720,7 @@
   <script>
     const ADMIN_EMAIL = "arikstor999@gmail.com";
     const STORAGE_KEY_PROMPTS = "arik_ai_catalog_v1";
+    const STORAGE_KEY_INIT = "arik_ai_catalog_initialized_v1";
     const STORAGE_KEY_HERO = "arik_ai_hero_v1";
 
     const DEFAULT_PROMPTS = [
@@ -764,15 +757,20 @@
 
     function loadPrompts() {
       try {
+        const initialized = localStorage.getItem(STORAGE_KEY_INIT) === "1";
         const raw = localStorage.getItem(STORAGE_KEY_PROMPTS);
-        const parsed = raw ? JSON.parse(raw) : null;
-        return Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_PROMPTS];
+        if (!initialized && raw === null) {
+          return [...DEFAULT_PROMPTS];
+        }
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
       } catch {
         return [...DEFAULT_PROMPTS];
       }
     }
 
     function savePrompts(list) {
+      localStorage.setItem(STORAGE_KEY_INIT, "1");
       localStorage.setItem(STORAGE_KEY_PROMPTS, JSON.stringify(list));
     }
 
@@ -865,6 +863,11 @@
       const items = currentFilter === "all"
         ? prompts
         : prompts.filter((p) => p.category === currentFilter);
+
+      if (!items.length) {
+        grid.innerHTML = `<div class="empty-state">Katalog kosong. Buka <strong>+ Owner</strong> untuk menambah foto atau klik <strong>Reset Default</strong>.</div>`;
+        return;
+      }
 
       grid.innerHTML = items.map((item) => `
         <article class="card">
@@ -999,6 +1002,7 @@
       prompts = [...DEFAULT_PROMPTS];
       heroData = { ...DEFAULT_HERO };
       localStorage.removeItem(STORAGE_KEY_PROMPTS);
+      localStorage.removeItem(STORAGE_KEY_INIT);
       localStorage.removeItem(STORAGE_KEY_HERO);
       renderHero();
       renderGrid();
@@ -1033,7 +1037,6 @@
     const chatSend = document.getElementById("chatSend");
     const chatFile = document.getElementById("chatFile");
     const chatPhotoLabel = document.getElementById("chatPhotoLabel");
-    const chatMode = document.getElementById("chatMode");
     const chatWait = document.getElementById("chatWait");
 
     const openChat = () => {
@@ -1111,6 +1114,16 @@
           showToast("Balasan disalin");
         };
         actions.appendChild(btn);
+
+        const vidBtn = document.createElement("button");
+        vidBtn.type = "button";
+        vidBtn.className = "bubble-copy";
+        vidBtn.textContent = "Prompt Video 9:16";
+        vidBtn.onclick = async () => {
+          await navigator.clipboard?.writeText(`${text}, 9:16 vertical, smooth subtle camera motion, natural face identity, no watermark`);
+          showToast("Prompt video disalin");
+        };
+        actions.appendChild(vidBtn);
       }
 
       if (actions.children.length) div.appendChild(actions);
@@ -1122,8 +1135,7 @@
       const msg = chatInput.value.trim();
       if (!msg && !photoBase64) return;
 
-      const mode = chatMode.value;
-      addUserBubble(photoBase64 ? `[Foto] ${msg || "Analisis foto ini"}` : msg);
+      addUserBubble(photoBase64 ? `[Foto] ${msg || "Ganti wajah sesuai referensi"}` : msg);
       chatInput.value = "";
 
       let sec = 0;
@@ -1136,25 +1148,15 @@
       }, 1000);
 
       try {
-        const endpoint = mode === "image" ? "/api/generate-image" : "/api/generate-prompt";
-        const payload = mode === "image"
-          ? {
-              email: getEmail(),
-              prompt: msg || "Buatkan hasil foto sesuai referensi.",
-              imageBase64: photoBase64 || null,
-              imageMimeType: photoMime || null
-            }
-          : {
-              email: getEmail(),
-              topic: msg || "Buatkan prompt dari foto ini.",
-              imageBase64: photoBase64 || null,
-              imageMimeType: photoMime || null
-            };
-
-        const res = await fetch(endpoint, {
+        const res = await fetch("/api/generate-prompt", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            email: getEmail(),
+            topic: msg || "Ganti wajah subjek agar sesuai foto referensi, pertahankan pose, baju, dan pencahayaan.",
+            imageBase64: photoBase64 || null,
+            imageMimeType: photoMime || null
+          })
         });
 
         const raw = await res.text();
@@ -1163,10 +1165,11 @@
 
         if (!res.ok) {
           addAiMediaBubble({ text: `Error ${res.status}: ${data.error || "Gagal"}` });
-        } else if (mode === "image") {
-          addAiMediaBubble({ text: data.text || "", imageUrl: data.imageUrl || "" });
         } else {
-          addAiMediaBubble({ text: data.prompt || data.promp || JSON.stringify(data) });
+          addAiMediaBubble({
+            text: data.prompt || data.promp || JSON.stringify(data),
+            imageUrl: data.imageUrl || ""
+          });
         }
       } catch (err) {
         addAiMediaBubble({ text: `Gagal koneksi: ${err.message}` });
