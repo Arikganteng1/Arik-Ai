@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Prompt Generator — Gratis</title>
+  <style>
+    :root {
+      --bg: #0b0b0d;
+      --card: #141418;
+      --border: #26262c;
+      --text: #f3f3f5;
+      --muted: #9a9aa6;
+      --accent: #ffffff;
+      --accent-text: #0b0b0d;
+      --link-btn: #1f1f26;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px 60px;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 520px;
+    }
+    header {
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: 1.4rem;
+      margin: 0 0 6px;
+      letter-spacing: -0.02em;
+    }
+    p.sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      margin-top: 12px;
+    }
+    label:first-child { margin-top: 0; }
+    input, select, textarea {
+      width: 100%;
+      background: #0e0e12;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #555563;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    button {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+    .btn-secondary {
+      background: var(--link-btn);
+      color: var(--text);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+    .result-box {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.45;
+      font-size: 0.88rem;
+    }
+    .pack-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pack-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0e0e12;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+    .pack-item span.badge {
+      font-size: 0.72rem;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 99px;
+    }
+    .toast {
+      text-align: center;
+      font-size: 0.82rem;
+      color: #4ade80;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>AI Prompt Generator</h1>
+      <p class="sub">Bikin prompt foto & video AI siap pakai secara gratis. Tanpa login, tinggal copy ke Whisk, Flow, atau CapCut AI Lab.</p>
+    </header>
+
+    <div class="card">
+      <label for="mode">Jenis Prompt</label>
+      <select id="mode">
+        <option value="photo">Foto Realis (Portrait / Candid)</option>
+        <option value="faceswap">Face Swap (Jaga Identitas 100%)</option>
+        <option value="video">Video Sinematik (B-Roll / AI Video)</option>
+      </select>
+
+      <label for="subject">Subjek / Aktivitas (singkat saja)</label>
+      <input id="subject" type="text" placeholder="Contoh: cowok pakai hoodie hitam di kafe malam" />
+
+      <div class="grid">
+        <div>
+          <label for="style">Gaya Visual</label>
+          <select id="style">
+            <option value="iphone">Candid iPhone Natural</option>
+            <option value="dark">Dark Minimalist Moody</option>
+            <option value="cinema">Sinematik 35mm</option>
+            <option value="studio">Clean Studio Softbox</option>
+          </select>
+        </div>
+        <div>
+          <label for="ratio">Rasio</label>
+          <select id="ratio">
+            <option value="9:16">9:16 (TikTok / Reels)</option>
+            <option value="1:1">1:1 (Feed / PP)</option>
+            <option value="16:9">16:9 (YouTube)</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="generatePrompt()">Generate Prompt</button>
+    </div>
+
+    <div class="card">
+      <label for="output">Hasil Prompt (Siap Copy)</label>
+      <textarea id="output" class="result-box" readonly placeholder="Klik Generate Prompt di atas..."></textarea>
+      <button class="btn-secondary" onclick="copyPrompt()">Copy Prompt</button>
+      <div id="toast" class="toast"></div>
+    </div>
+
+    <div class="card">
+      <label>Bonus Pack & Cheat Sheet (Gratis via Move2link)</label>
+      <div class="pack-box">
+        <!-- GANTI href DENGAN LINK MOVE2LINK KAMU -->
+        <a class="pack-item" href="https://move2link.co/GANTI_LINK_1" target="_blank" rel="noopener">
+          <span>Pack 30 Prompt Foto Realis iPhone (.txt)</span>
+          <span class="badge">Download</span>
+        </a>
+        <a class="pack-item" href="https://move2link.co/GANTI_LINK_2" target="_blank" rel="noopener">
+          <span>Template Prompt Face Swap Anti-Berubah (.txt)</span>
+          <span class="badge">Download</span>
+        </a>
+        <a class="pack-item" href="https://move2link.co/GANTI_LINK_3" target="_blank" rel="noopener">
+          <span>Cheat Sheet Camera & Lighting AI Video</span>
+          <span class="badge">Download</span>
+        </a>
+      </div>
+    </div>
+
+    <footer>
+      100% Gratis • Dibuat untuk kreator & editor
+    </footer>
+  </div>
+
+  <script>
+    const styleMap = {
+      iphone: "shot candidly on iPhone 15 Pro, natural skin texture, slight film grain, realistic ambient lighting, unedited raw look, no overly polished AI skin",
+      dark: "dark minimalist moody aesthetic, deep shadows, subtle rim light, muted color grading, clean composition, black-dominant background",
+      cinema: "cinematic 35mm film still, shallow depth of field, atmospheric bokeh, balanced contrast, subtle halation, filmic color palette",
+      studio: "clean studio photography, soft diffused key light, crisp details, neutral dark backdrop, editorial minimal look"
+    };
+
+    function generatePrompt() {
+      const mode = document.getElementById("mode").value;
+      const subject = document.getElementById("subject").value.trim() || "a young Indonesian man wearing a dark minimalist jacket in an urban night setting";
+      const styleKey = document.getElementById("style").value;
+      const ratio = document.getElementById("ratio").value;
+      const styleText = styleMap[styleKey];
+
+      let result = "";
+      if (mode === "photo") {
+        result = `${subject}, ${styleText}, ultra-realistic, natural posture, authentic details, no text, no watermark --ar ${ratio}`;
+      } else if (mode === "faceswap") {
+        result = `Use Photo 1 strictly as the 100% facial identity reference (preserve exact face shape, eyes, nose, lips, and skin tone). Use Photo 2 as the main image reference (keep the exact pose, head angle, hairstyle, clothing, background, and lighting unchanged). Subject context: ${subject}. Render with ${styleText}, seamless natural blending, realistic shadows, no face distortion, no watermark --ar ${ratio}`;
+      } else {
+        result = `Cinematic vertical AI video shot of ${subject}, slow smooth handheld camera movement, ${styleText}, natural motion blur, realistic physics, 4K detail, no subtitles, no text, no watermark --ar ${ratio}`;
+      }
+
+      document.getElementById("output").value = result;
+      document.getElementById("toast").textContent = "";
+    }
+
+    async function copyPrompt() {
+      const output = document.getElementById("output").value;
+      if (!output) return;
+      await navigator.clipboard.writeText(output);
+      const toast = document.getElementById("toast");
+      toast.textContent = "Prompt berhasil disalin!";
+      setTimeout(() => (toast.textContent = ""), 2000);
+    }
+  </script>
+</body>
+</html>
