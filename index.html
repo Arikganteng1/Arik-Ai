@@ -618,7 +618,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div>
           <h2 style="font-size:17px;">Menu Owner</h2>
-          <p style="font-size:12px;color:var(--muted);">Tambah foto katalog, atur beranda, &amp; reset data lokal</p>
+          <p style="font-size:12px;color:var(--muted);">Tambah foto katalog, atur beranda, &amp; sinkronisasi</p>
         </div>
         <button id="btnCloseOwner" class="icon-btn" type="button">✕</button>
       </div>
@@ -637,11 +637,11 @@
           </select>
         </div>
         <div>
-          <label class="field-label" for="ownerImageFile">Upload Foto (opsional)</label>
+          <label class="field-label" for="ownerImageFile">Upload Foto (otomatis dikompres)</label>
           <input id="ownerImageFile" class="field-input" type="file" accept="image/*" />
         </div>
         <div>
-          <label class="field-label" for="ownerImageUrl">Atau URL Foto</label>
+          <label class="field-label" for="ownerImageUrl">Atau URL Foto (disarankan untuk lintas HP)</label>
           <input id="ownerImageUrl" class="field-input" type="text" placeholder="https://..." />
         </div>
         <div>
@@ -719,6 +719,9 @@
 
   <script>
     const ADMIN_EMAIL = "arikstor999@gmail.com";
+    const SUPABASE_URL = ""; // Opsional: isi https://prwgrhozkutuxjrhbvgt.supabase.co untuk sync lintas HP
+    const SUPABASE_ANON_KEY = ""; // Opsional: isi anon key Supabase jika pakai tabel catalog_prompts & site_hero
+
     const STORAGE_KEY_PROMPTS = "arik_ai_catalog_v1";
     const STORAGE_KEY_INIT = "arik_ai_catalog_initialized_v1";
     const STORAGE_KEY_HERO = "arik_ai_hero_v1";
@@ -755,7 +758,19 @@
       image: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80"
     };
 
-    function loadPrompts() {
+    function hasSupabaseRest() {
+      return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+    }
+
+    async function sbHeaders() {
+      return {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+      };
+    }
+
+    function loadPromptsLocal() {
       try {
         const initialized = localStorage.getItem(STORAGE_KEY_INIT) === "1";
         const raw = localStorage.getItem(STORAGE_KEY_PROMPTS);
@@ -769,12 +784,16 @@
       }
     }
 
-    function savePrompts(list) {
-      localStorage.setItem(STORAGE_KEY_INIT, "1");
-      localStorage.setItem(STORAGE_KEY_PROMPTS, JSON.stringify(list));
+    function savePromptsLocal(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY_INIT, "1");
+        localStorage.setItem(STORAGE_KEY_PROMPTS, JSON.stringify(list));
+      } catch {
+        showToast("Penyimpanan browser penuh, pakai URL foto saja");
+      }
     }
 
-    function loadHero() {
+    function loadHeroLocal() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_HERO);
         const parsed = raw ? JSON.parse(raw) : null;
@@ -784,8 +803,8 @@
       }
     }
 
-    let prompts = loadPrompts();
-    let heroData = loadHero();
+    let prompts = loadPromptsLocal();
+    let heroData = loadHeroLocal();
     let currentFilter = "all";
     let activeDetailPrompt = "";
     let photoBase64 = "";
@@ -832,6 +851,28 @@
       document.getElementById("heroImgInput").value = heroData.image;
     }
 
+    function compressOwnerFile(file, maxW = 600, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = String(reader.result || "");
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     function triggerDownload(dataUrl, filename = "arik-ai-result.png") {
       try {
         const [meta, b64] = dataUrl.split(",");
@@ -855,6 +896,70 @@
       } catch {
         window.open(dataUrl, "_blank", "noopener");
       }
+    }
+
+    async function syncFromSupabase() {
+      if (!hasSupabaseRest()) return;
+      try {
+        const headers = await sbHeaders();
+        const [pRes, hRes] = await Promise.all([
+          fetch(`${SUPABASE_URL}/rest/v1/catalog_prompts?select=*&order=id.desc`, { headers }),
+          fetch(`${SUPABASE_URL}/rest/v1/site_hero?select=*&limit=1`, { headers })
+        ]);
+        if (pRes.ok) {
+          const rows = await pRes.json();
+          if (Array.isArray(rows) && rows.length) {
+            prompts = rows;
+            savePromptsLocal(prompts);
+            renderGrid();
+          }
+        }
+        if (hRes.ok) {
+          const hRows = await hRes.json();
+          if (Array.isArray(hRows) && hRows[0]?.title && hRows[0]?.image) {
+            heroData = { title: hRows[0].title, image: hRows[0].image };
+            localStorage.setItem(STORAGE_KEY_HERO, JSON.stringify(heroData));
+            renderHero();
+          }
+        }
+      } catch {
+        // Fallback ke localStorage
+      }
+    }
+
+    async function upsertPromptSupabase(item) {
+      if (!hasSupabaseRest()) return;
+      try {
+        const headers = await sbHeaders();
+        await fetch(`${SUPABASE_URL}/rest/v1/catalog_prompts`, {
+          method: "POST",
+          headers: { ...headers, "Prefer": "resolution=merge-duplicates" },
+          body: JSON.stringify(item)
+        });
+      } catch {}
+    }
+
+    async function deletePromptSupabase(id) {
+      if (!hasSupabaseRest()) return;
+      try {
+        const headers = await sbHeaders();
+        await fetch(`${SUPABASE_URL}/rest/v1/catalog_prompts?id=eq.${encodeURIComponent(id)}`, {
+          method: "DELETE",
+          headers
+        });
+      } catch {}
+    }
+
+    async function saveHeroSupabase(hero) {
+      if (!hasSupabaseRest()) return;
+      try {
+        const headers = await sbHeaders();
+        await fetch(`${SUPABASE_URL}/rest/v1/site_hero?id=eq.1`, {
+          method: "PATCH",
+          headers,
+          body: JSON.stringify({ title: hero.title, image: hero.image })
+        });
+      } catch {}
     }
 
     function renderGrid() {
@@ -908,20 +1013,22 @@
       document.getElementById("detailModal").classList.add("open");
     };
 
-    window.setHeroFromItem = (id) => {
+    window.setHeroFromItem = async (id) => {
       if (!isOwnerSession()) return;
       const item = prompts.find((p) => p.id === id);
       if (!item) return;
       heroData = { title: item.title, image: item.image };
       localStorage.setItem(STORAGE_KEY_HERO, JSON.stringify(heroData));
+      await saveHeroSupabase(heroData);
       renderHero();
       showToast("Beranda diperbarui");
     };
 
-    window.deletePromptById = (id) => {
+    window.deletePromptById = async (id) => {
       if (!isOwnerSession()) return;
       prompts = prompts.filter((p) => p.id !== id);
-      savePrompts(prompts);
+      savePromptsLocal(prompts);
+      await deletePromptSupabase(id);
       renderGrid();
       showToast("Item dihapus");
     };
@@ -951,15 +1058,18 @@
     document.getElementById("btnCloseOwner").addEventListener("click", closeOwner);
     ownerModal.addEventListener("click", (e) => { if (e.target === ownerModal) closeOwner(); });
 
-    document.getElementById("ownerImageFile").addEventListener("change", (e) => {
+    document.getElementById("ownerImageFile").addEventListener("change", async (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
-      const r = new FileReader();
-      r.onload = () => { ownerUploadedImage = String(r.result || ""); };
-      r.readAsDataURL(f);
+      try {
+        ownerUploadedImage = await compressOwnerFile(f);
+        showToast("Foto dikompres & siap");
+      } catch {
+        showToast("Gagal baca foto");
+      }
     });
 
-    document.getElementById("ownerAddForm").addEventListener("submit", (e) => {
+    document.getElementById("ownerAddForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!isOwnerSession()) return;
 
@@ -967,17 +1077,20 @@
       const category = document.getElementById("ownerCategory").value;
       const urlInput = document.getElementById("ownerImageUrl").value.trim();
       const prompt = document.getElementById("ownerPrompt").value.trim();
-      const image = ownerUploadedImage || urlInput || DEFAULT_PROMPTS[0].image;
+      const image = urlInput || ownerUploadedImage || DEFAULT_PROMPTS[0].image;
 
-      prompts.unshift({
+      const newItem = {
         id: Date.now(),
         title,
         category,
         tag: category.toUpperCase(),
         image,
         prompt
-      });
-      savePrompts(prompts);
+      };
+
+      prompts.unshift(newItem);
+      savePromptsLocal(prompts);
+      await upsertPromptSupabase(newItem);
       renderGrid();
       e.target.reset();
       ownerUploadedImage = "";
@@ -985,13 +1098,14 @@
       showToast("Foto & prompt ditambahkan");
     });
 
-    document.getElementById("ownerHeroForm").addEventListener("submit", (e) => {
+    document.getElementById("ownerHeroForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!isOwnerSession()) return;
       const title = document.getElementById("heroTitleInput").value.trim() || DEFAULT_HERO.title;
       const image = document.getElementById("heroImgInput").value.trim() || DEFAULT_HERO.image;
       heroData = { title, image };
       localStorage.setItem(STORAGE_KEY_HERO, JSON.stringify(heroData));
+      await saveHeroSupabase(heroData);
       renderHero();
       closeOwner();
       showToast("Beranda disimpan");
@@ -1198,6 +1312,7 @@
     syncRole();
     renderHero();
     renderGrid();
+    syncFromSupabase();
   </script>
 </body>
 </html>
