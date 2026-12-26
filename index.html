@@ -55,6 +55,10 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .btn-ghost {
       background: transparent;
@@ -64,9 +68,30 @@
       padding: 8px 11px;
       font-size: 13px;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
+    /* Channel Gate */
+    .channel-gate {
+      max-width: 540px;
+      margin: 28px auto;
+      padding: 22px;
+      background: #141820;
+      border: 1px solid #283040;
+      border-radius: 16px;
+    }
+    .channel-gate.hidden { display: none; }
+    .channel-gate h1 { margin: 0 0 8px; font-size: 20px; }
+    .channel-gate p { margin: 0 0 16px; font-size: 13px; color: #9ca3af; line-height: 1.55; }
+    .gate-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .gate-actions .btn-primary,
+    .gate-actions .btn-ghost { flex: 1; min-width: 170px; padding: 11px 14px; }
+
     .layout { display: flex; min-height: calc(100vh - 59px); }
+    .layout.hidden { display: none; }
     aside {
       width: 230px;
       flex-shrink: 0;
@@ -87,6 +112,8 @@
       color: #cbd5e1;
       font-size: 14px;
       cursor: pointer;
+      text-decoration: none;
+      display: block;
     }
     .nav-item.active,
     .nav-item:hover {
@@ -106,6 +133,47 @@
     }
 
     main { flex: 1; padding: 16px; max-width: 1200px; width: 100%; margin: 0 auto; }
+
+    /* Hero Video 16:9 */
+    .hero-video-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #262b35;
+      background: #111419;
+      margin-bottom: 14px;
+    }
+    .hero-video-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .hero-video-caption {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      background: rgba(13, 15, 18, 0.78);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 6px 10px;
+      border-radius: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .hero-video-caption span {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #9ca3af;
+    }
+    .hero-video-caption strong {
+      font-size: 13px;
+      color: #ffffff;
+    }
 
     .filter-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
     .chip {
@@ -290,18 +358,30 @@
       <div class="brand">Katalog Prompt</div>
     </div>
     <div class="header-actions">
+      <a class="btn-ghost" href="https://whatsapp.com/channel/0029VbEAb3pHFxP66oemAZ2H" target="_blank" rel="noopener noreferrer">Saluran WA</a>
       <span id="userBadge" class="badge">Guest</span>
       <button id="openAuthBtn" class="btn-primary" type="button">Login</button>
       <button id="logoutBtn" class="btn-ghost" type="button" style="display:none;">Keluar</button>
     </div>
   </header>
 
-  <div class="layout">
+  <section id="channelGate" class="channel-gate">
+    <span class="badge" style="margin-bottom:10px;display:inline-block;">Langkah Awal</span>
+    <h1>Gabung Saluran WhatsApp Dulu</h1>
+    <p>Untuk update prompt terbaru, info rilis, dan akses katalog, ikuti saluran WhatsApp resmi terlebih dahulu lalu lanjutkan ke katalog.</p>
+    <div class="gate-actions">
+      <a id="joinChannelBtn" class="btn-primary" href="https://whatsapp.com/channel/0029VbEAb3pHFxP66oemAZ2H" target="_blank" rel="noopener noreferrer">Gabung Saluran</a>
+      <button id="continueCatalogBtn" class="btn-ghost" type="button">Sudah Gabung → Katalog</button>
+    </div>
+  </section>
+
+  <div id="appLayout" class="layout hidden">
     <aside id="sidebar">
       <button class="nav-item active" data-view="listView" type="button">Katalog Prompt</button>
       <button id="navUploadBtn" class="nav-item" data-view="uploadView" type="button" style="display:none;">Photo to URL</button>
       <button id="navAddBtn" class="nav-item" data-view="addView" type="button" style="display:none;">Tambah Prompt</button>
       <button class="nav-item" data-view="accountView" type="button">Akun & UID</button>
+      <a class="nav-item" href="https://whatsapp.com/channel/0029VbEAb3pHFxP66oemAZ2H" target="_blank" rel="noopener noreferrer">Saluran WhatsApp ↗</a>
 
       <div class="account-box">
         <div><strong>Role:</strong> <span id="sideLevel">GUEST</span></div>
@@ -311,6 +391,22 @@
 
     <main>
       <section id="listView" class="panel active">
+        <div class="hero-video-wrap">
+          <video
+            id="heroVideo"
+            src="https://prwgrhozkutuxjrhbvgt.supabase.co/storage/v1/object/public/prompts/ssstik.io_1798288626040.mp4"
+            autoplay
+            muted
+            loop
+            playsinline
+            controls
+          ></video>
+          <div class="hero-video-caption">
+            <span>Featured Preview</span>
+            <strong>Dark Fantasy Motion</strong>
+          </div>
+        </div>
+
         <div class="filter-bar">
           <button class="chip active" data-filter="all" type="button">Semua</button>
           <button class="chip" data-filter="cowok" type="button">Cowok</button>
@@ -424,6 +520,7 @@
     const SUPABASE_KEY = 'sb_publishable_U9R7ZAXuCkD8ENcJ48_zyA_YsUgy5n5';
     const ADMIN_EMAIL = 'arikstor999@gmail.com';
     const BUCKET_NAME = 'prompts';
+    const CHANNEL_STORAGE_KEY = 'riexx_wa_channel_joined';
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -433,6 +530,22 @@
     let allItems = [];
     let activeFilter = 'all';
     let previewPromptRaw = '';
+
+    const channelGate = document.getElementById('channelGate');
+    const appLayout = document.getElementById('appLayout');
+    const continueCatalogBtn = document.getElementById('continueCatalogBtn');
+
+    function syncChannelGate(user) {
+      const isAdminUser = (user?.email || '').toLowerCase() === ADMIN_EMAIL;
+      const joined = localStorage.getItem(CHANNEL_STORAGE_KEY) === '1' || isAdminUser;
+      channelGate.classList.toggle('hidden', joined);
+      appLayout.classList.toggle('hidden', !joined);
+    }
+
+    continueCatalogBtn.addEventListener('click', () => {
+      localStorage.setItem(CHANNEL_STORAGE_KEY, '1');
+      syncChannelGate(currentUser);
+    });
 
     const sidebar = document.getElementById('sidebar');
     const menuBtn = document.getElementById('menuBtn');
@@ -470,7 +583,7 @@
       sidebar.classList.remove('open');
     }
 
-    document.querySelectorAll('.nav-item').forEach((btn) => {
+    document.querySelectorAll('.nav-item[data-view]').forEach((btn) => {
       btn.addEventListener('click', () => switchView(btn.dataset.view));
     });
 
@@ -572,6 +685,8 @@
 
       openAuthBtn.style.display = user ? 'none' : 'inline-block';
       logoutBtn.style.display = user ? 'inline-block' : 'none';
+
+      syncChannelGate(user);
     }
 
     supabase.auth.onAuthStateChange((_event, session) => {
