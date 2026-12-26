@@ -26,7 +26,7 @@
     }
 
     a { color: inherit; text-decoration: none; }
-    button, textarea, input, select { font: inherit; }
+    button, input { font: inherit; }
 
     /* Header */
     .topbar {
@@ -81,7 +81,6 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
       white-space: nowrap;
     }
     .pill-btn.primary {
@@ -111,7 +110,7 @@
     }
     .drawer-backdrop.open { display: block; }
     .drawer {
-      width: 280px;
+      width: 270px;
       max-width: 85vw;
       height: 100%;
       background: var(--panel);
@@ -139,14 +138,12 @@
       font-weight: 700;
     }
 
-    /* Container */
+    /* Layout */
     .container {
       max-width: 1040px;
       margin: 0 auto;
       padding: 16px 14px 56px;
     }
-
-    /* Hero */
     .hero {
       position: relative;
       border: 1px solid var(--border);
@@ -183,7 +180,6 @@
     }
     .hero-title { font-size: 22px; font-weight: 700; }
 
-    /* Filters */
     .filters {
       display: flex;
       gap: 8px;
@@ -206,7 +202,6 @@
       font-weight: 600;
     }
 
-    /* Grid */
     .grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -266,7 +261,7 @@
       color: var(--accent-text);
       border: 0;
       border-radius: 9px;
-      padding: 9px 10px;
+      padding: 8px 10px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
@@ -276,19 +271,19 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 9px 10px;
+      padding: 8px 10px;
       font-size: 13px;
       cursor: pointer;
     }
 
-    /* Modals */
+    /* Detail Modal */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.82);
-      z-index: 80;
-      padding: 14px;
+      z-index: 75;
+      padding: 16px;
       overflow: auto;
     }
     .modal-backdrop.open {
@@ -298,9 +293,7 @@
     }
     .modal {
       width: 100%;
-      max-width: 560px;
-      max-height: 92vh;
-      overflow: auto;
+      max-width: 520px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -309,82 +302,6 @@
       flex-direction: column;
       gap: 12px;
     }
-    .modal-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .field-label {
-      font-size: 12px;
-      color: var(--muted);
-      display: block;
-      margin-bottom: 6px;
-    }
-    .textarea, .select {
-      width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 14px;
-    }
-
-    /* Upload box */
-    .upload-box {
-      border: 1px dashed #3f3f46;
-      background: var(--bg);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .upload-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .preview-wrap {
-      display: none;
-      align-items: center;
-      gap: 12px;
-    }
-    .preview-wrap.show { display: flex; }
-    .preview-img {
-      width: 72px;
-      height: 88px;
-      object-fit: cover;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
-
-    /* Waiting state */
-    .wait-box {
-      display: none;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #18181b;
-      border: 1px solid #3f3f46;
-      font-size: 13px;
-    }
-    .wait-box.show { display: flex; }
-    .spinner {
-      width: 16px;
-      height: 16px;
-      border: 2px solid #52525b;
-      border-top-color: #ffffff;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      flex-shrink: 0;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
     .result-box {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -392,8 +309,115 @@
       padding: 12px;
       font-size: 13px;
       white-space: pre-wrap;
-      min-height: 110px;
-      color: #e4e4e7;
+      min-height: 90px;
+    }
+
+    /* Chat AI Drawer/Modal */
+    .chat-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 90;
+      padding: 12px;
+    }
+    .chat-backdrop.open { display: block; }
+    .chat-shell {
+      max-width: 480px;
+      height: 90vh;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .chat-log {
+      flex: 1;
+      overflow: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .bubble-user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      max-width: 85%;
+      white-space: pre-wrap;
+      font-weight: 500;
+    }
+    .bubble-ai {
+      align-self: flex-start;
+      background: #18181b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 12px;
+      max-width: 88%;
+      white-space: pre-wrap;
+    }
+    .bubble-copy {
+      display: block;
+      margin-top: 8px;
+      background: #27272a;
+      color: var(--text);
+      border: 0;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .chat-foot {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .chat-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .chat-row {
+      display: flex;
+      gap: 8px;
+    }
+    .chat-input {
+      flex: 1;
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .chat-send {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 0;
+      border-radius: 10px;
+      padding: 0 14px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .toast {
@@ -410,7 +434,7 @@
       opacity: 0;
       pointer-events: none;
       transition: all 0.2s ease;
-      z-index: 100;
+      z-index: 120;
     }
     .toast.show {
       opacity: 1;
@@ -419,7 +443,6 @@
   </style>
 </head>
 <body>
-  <!-- Header -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-group">
@@ -428,7 +451,7 @@
       </div>
 
       <div class="nav-actions">
-        <button id="btnOpenAiTop" class="pill-btn primary" type="button">AI Generator</button>
+        <button id="btnOpenChatTop" class="pill-btn primary" type="button">Chat AI</button>
         <a class="pill-btn" href="https://whatsapp.com/channel" target="_blank" rel="noopener">Saluran WA</a>
         <span id="roleBadge" class="badge-admin">ADMIN</span>
         <button id="btnLogout" class="pill-btn" type="button">Keluar</button>
@@ -436,22 +459,19 @@
     </div>
   </header>
 
-  <!-- Drawer -->
   <div id="drawerBackdrop" class="drawer-backdrop">
     <aside class="drawer" role="dialog" aria-label="Menu Navigasi">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
         <strong>Menu</strong>
         <button id="btnCloseDrawer" class="icon-btn" type="button">✕</button>
       </div>
-      <button id="btnOpenAiDrawer" class="drawer-item primary" type="button">AI Generator (Upload Foto)</button>
-      <button class="drawer-item" type="button" data-filter="all">Katalog Prompt (Semua)</button>
-      <button class="drawer-item" type="button" data-filter="cowok">Kategori Cowok</button>
-      <button class="drawer-item" type="button" data-filter="cewek">Kategori Cewek</button>
-      <button id="btnAccountInfo" class="drawer-item" type="button">Akun &amp; Kredit</button>
+      <button id="btnOpenChatDrawer" class="drawer-item primary" type="button">Chat AI</button>
+      <button class="drawer-item" type="button" data-filter="all">Semua Prompt</button>
+      <button class="drawer-item" type="button" data-filter="cowok">Cowok</button>
+      <button class="drawer-item" type="button" data-filter="cewek">Cewek</button>
     </aside>
   </div>
 
-  <!-- Main -->
   <main class="container">
     <section class="hero">
       <img
@@ -473,99 +493,46 @@
     <section id="catalogGrid" class="grid"></section>
   </main>
 
-  <!-- AI Generator Modal -->
-  <div id="aiModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
-    <div class="modal">
-      <div class="modal-head">
-        <div>
-          <h2 id="aiModalTitle" style="font-size:17px;">AI Generator</h2>
-          <p id="aiCreditHint" style="font-size:12px;color:var(--muted);">Mode Admin: tanpa potong kredit</p>
-        </div>
-        <button id="btnCloseAiModal" class="icon-btn" type="button">✕</button>
-      </div>
-
-      <!-- Upload Foto -->
-      <div class="upload-box">
-        <div class="upload-row">
-          <div>
-            <div style="font-size:13px;font-weight:600;">1. Upload Foto Kamu (Opsional / Disarankan)</div>
-            <div style="font-size:11px;color:var(--muted);">AI akan membaca gaya/wajah/suasana foto agar prompt cocok</div>
-          </div>
-          <label class="pill-btn primary" for="photoInput" style="cursor:pointer;">Pilih Foto</label>
-          <input id="photoInput" type="file" accept="image/*" style="display:none;" />
-        </div>
-
-        <div id="previewWrap" class="preview-wrap">
-          <img id="previewImg" class="preview-img" alt="Preview foto" />
-          <div style="flex:1;min-width:0;">
-            <div id="previewName" style="font-size:12px;font-weight:600;word-break:break-all;"></div>
-            <button id="btnClearPhoto" type="button" class="btn-dark" style="margin-top:6px;padding:5px 10px;font-size:12px;">
-              Hapus Foto
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Preset & Catatan -->
-      <div>
-        <label class="field-label" for="aiStyle">2. Gaya / Preset</label>
-        <select id="aiStyle" class="select">
-          <option value="Candid iPhone realistis, identitas wajah 100% terjaga">Candid iPhone Realistis</option>
-          <option value="Dark fantasy motion, lighting dramatis, detail tajam">Dark Fantasy Motion</option>
-          <option value="Editorial studio gelap, rim light bersih, tone minimalis">Editorial Studio Gelap</option>
-          <option value="CapCut AI template / automotive cinematic vertical">CapCut / Cinematic</option>
-        </select>
-      </div>
-
-      <div>
-        <label class="field-label" for="aiTopic">3. Catatan Tambahan (Opsional jika sudah upload foto)</label>
-        <textarea
-          id="aiTopic"
-          class="textarea"
-          rows="2"
-          placeholder="Contoh: ganti outfit jadi jaket hitam, latar malam kota, tetap pertahankan wajah"
-        ></textarea>
-      </div>
-
-      <!-- Status Menunggu -->
-      <div id="waitBox" class="wait-box">
-        <div class="spinner"></div>
-        <div id="waitText">Sedang menganalisis foto &amp; membuat prompt... (0s)</div>
-      </div>
-
-      <button id="btnGenerate" class="btn-light" type="button" style="padding:11px 14px;">
-        Generate Prompt
-      </button>
-
-      <!-- Hasil -->
-      <div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
-          <label class="field-label" for="aiOutput" style="margin:0;">4. Hasil Prompt</label>
-          <div style="display:flex;gap:6px;">
-            <button id="btnCopyAiResult" class="btn-light" type="button" style="padding:6px 12px;font-size:12px;">
-              Salin Prompt
-            </button>
-            <button id="btnClearResult" class="btn-dark" type="button" style="padding:6px 12px;font-size:12px;">
-              Reset
-            </button>
-          </div>
-        </div>
-        <div id="aiOutput" class="result-box">Upload foto lalu klik Generate Prompt, tunggu beberapa detik, lalu salin hasilnya.</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Detail Modal -->
+  <!-- Detail Prompt Modal -->
   <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal">
-      <div class="modal-head">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
         <h2 id="detailTitle" style="font-size:17px;">Detail Prompt</h2>
         <button id="btnCloseDetail" class="icon-btn" type="button">✕</button>
       </div>
       <div id="detailPromptText" class="result-box"></div>
-      <div style="display:flex;gap:8px;">
-        <button id="btnCopyDetail" class="btn-light" type="button" style="flex:1;padding:10px;">Salin Prompt</button>
-        <button id="btnUseInAi" class="btn-dark" type="button" style="padding:10px 14px;">Pakai di AI</button>
+      <button id="btnCopyDetail" class="btn-light" type="button" style="padding:10px;">Salin Prompt</button>
+    </div>
+  </div>
+
+  <!-- Chat AI Modal -->
+  <div id="chatBackdrop" class="chat-backdrop" role="dialog" aria-modal="true" aria-label="Chat AI">
+    <div class="chat-shell">
+      <div class="chat-head">
+        <div>
+          <strong style="font-size:15px;">Chat AI</strong>
+          <div id="chatRoleHint" style="font-size:11px;color:var(--muted);">Mode Admin: tanpa potong kredit</div>
+        </div>
+        <button id="btnCloseChat" class="icon-btn" type="button">✕</button>
+      </div>
+
+      <div id="chatLog" class="chat-log">
+        <div class="bubble-ai">Kirim pesan atau upload foto, tunggu balasan AI, lalu klik Salin.</div>
+      </div>
+
+      <div class="chat-foot">
+        <div class="chat-meta">
+          <label style="cursor:pointer;">
+            <span id="chatPhotoLabel">+ Foto</span>
+            <input id="chatFile" type="file" accept="image/*" style="display:none;" />
+          </label>
+          <span id="chatWait"></span>
+        </div>
+
+        <div class="chat-row">
+          <input id="chatInput" class="chat-input" type="text" placeholder="Ketik pesan..." />
+          <button id="chatSend" class="chat-send" type="button">Kirim</button>
+        </div>
       </div>
     </div>
   </div>
@@ -582,7 +549,7 @@
         category: "cowok",
         tag: "COWOK",
         image: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=800&q=80",
-        prompt: "Candid iPhone portrait of a young Indonesian man with dark blue-tinted hair wearing a charcoal hoodie, natural outdoor daylight, shallow depth of field, 100% preserved facial identity, film grain."
+        prompt: "Candid iPhone portrait of a young man with dark blue-tinted hair wearing a charcoal hoodie, natural daylight, sharp facial identity."
       },
       {
         id: 2,
@@ -590,7 +557,7 @@
         category: "cowok",
         tag: "COWOK",
         image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
-        prompt: "Natural indoor mirror selfie holding a smartphone, graphic white tee, silver watch, clean minimalist room, realistic shadows, unedited mobile photo."
+        prompt: "Natural indoor mirror selfie holding a smartphone, graphic white tee, clean minimalist room, unedited mobile photo."
       },
       {
         id: 3,
@@ -598,14 +565,14 @@
         category: "cewek",
         tag: "CEWEK",
         image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
-        prompt: "Minimalist dark studio portrait of a young woman, soft rim lighting, clean skin texture, natural expression, 85mm lens aesthetic."
+        prompt: "Minimalist dark studio portrait of a young woman, soft rim lighting, clean skin texture, 85mm lens aesthetic."
       }
     ];
 
     let currentFilter = "all";
-    let uploadedPhotoBase64 = "";
-    let uploadedPhotoMime = "";
     let activeDetailPrompt = "";
+    let photoBase64 = "";
+    let photoMime = "";
     let waitTimer = null;
 
     const toastEl = document.getElementById("toast");
@@ -616,7 +583,7 @@
       window.__toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
     }
 
-    function getSessionEmail() {
+    function getEmail() {
       return (
         localStorage.getItem("arik_ai_email") ||
         localStorage.getItem("user_email") ||
@@ -624,13 +591,13 @@
       ).trim().toLowerCase();
     }
 
-    function syncRoleUI() {
-      const email = getSessionEmail();
+    function syncRole() {
+      const email = getEmail();
       const isAdmin = email === ADMIN_EMAIL;
       document.getElementById("roleBadge").textContent = isAdmin ? "ADMIN" : "USER";
-      document.getElementById("aiCreditHint").textContent = isAdmin
-        ? `Mode Admin (${email}): tanpa potong kredit`
-        : `Akun User (${email}): menggunakan kredit AI`;
+      document.getElementById("chatRoleHint").textContent = isAdmin
+        ? "Mode Admin: tanpa potong kredit"
+        : `Akun User (${email}): memakai kredit AI`;
     }
 
     function renderGrid() {
@@ -678,77 +645,18 @@
     const closeDrawer = () => drawerBackdrop.classList.remove("open");
     document.getElementById("btnDrawer").addEventListener("click", openDrawer);
     document.getElementById("btnCloseDrawer").addEventListener("click", closeDrawer);
-    drawerBackdrop.addEventListener("click", (e) => {
-      if (e.target === drawerBackdrop) closeDrawer();
-    });
+    drawerBackdrop.addEventListener("click", (e) => { if (e.target === drawerBackdrop) closeDrawer(); });
 
-    // AI Modal
-    const aiModal = document.getElementById("aiModal");
-    const openAiModal = () => {
-      closeDrawer();
-      syncRoleUI();
-      aiModal.classList.add("open");
-    };
-    const closeAiModal = () => aiModal.classList.remove("open");
-    document.getElementById("btnOpenAiTop").addEventListener("click", openAiModal);
-    document.getElementById("btnOpenAiDrawer").addEventListener("click", openAiModal);
-    document.getElementById("btnCloseAiModal").addEventListener("click", closeAiModal);
-    aiModal.addEventListener("click", (e) => {
-      if (e.target === aiModal) closeAiModal();
-    });
-
-    // Detail Modal
+    // Detail modal
     const detailModal = document.getElementById("detailModal");
     document.getElementById("btnCloseDetail").addEventListener("click", () => detailModal.classList.remove("open"));
-    detailModal.addEventListener("click", (e) => {
-      if (e.target === detailModal) detailModal.classList.remove("open");
-    });
+    detailModal.addEventListener("click", (e) => { if (e.target === detailModal) detailModal.classList.remove("open"); });
     document.getElementById("btnCopyDetail").addEventListener("click", async () => {
       await navigator.clipboard?.writeText(activeDetailPrompt);
       showToast("Prompt disalin");
     });
-    document.getElementById("btnUseInAi").addEventListener("click", () => {
-      document.getElementById("aiTopic").value = activeDetailPrompt;
-      detailModal.classList.remove("open");
-      openAiModal();
-    });
 
-    // Upload Foto
-    const photoInput = document.getElementById("photoInput");
-    const previewWrap = document.getElementById("previewWrap");
-    const previewImg = document.getElementById("previewImg");
-    const previewName = document.getElementById("previewName");
-
-    photoInput.addEventListener("change", () => {
-      const file = photoInput.files?.[0];
-      if (!file) return;
-      if (file.size > 5 * 1024 * 1024) {
-        showToast("Ukuran foto maks 5MB");
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        const dataUrl = String(reader.result || "");
-        const parts = dataUrl.split(",");
-        uploadedPhotoMime = file.type || "image/jpeg";
-        uploadedPhotoBase64 = parts[1] || "";
-        previewImg.src = dataUrl;
-        previewName.textContent = file.name;
-        previewWrap.classList.add("show");
-      };
-      reader.readAsDataURL(file);
-    });
-
-    document.getElementById("btnClearPhoto").addEventListener("click", () => {
-      photoInput.value = "";
-      uploadedPhotoBase64 = "";
-      uploadedPhotoMime = "";
-      previewImg.src = "";
-      previewName.textContent = "";
-      previewWrap.classList.remove("show");
-    });
-
-    // Filter
+    // Filters
     document.querySelectorAll("[data-filter]").forEach((btn) => {
       btn.addEventListener("click", () => {
         currentFilter = btn.dataset.filter;
@@ -760,100 +668,116 @@
       });
     });
 
-    // Wait timer
-    function startWaiting() {
-      const waitBox = document.getElementById("waitBox");
-      const waitText = document.getElementById("waitText");
-      const genBtn = document.getElementById("btnGenerate");
+    // Chat AI
+    const chatBackdrop = document.getElementById("chatBackdrop");
+    const chatLog = document.getElementById("chatLog");
+    const chatInput = document.getElementById("chatInput");
+    const chatSend = document.getElementById("chatSend");
+    const chatFile = document.getElementById("chatFile");
+    const chatPhotoLabel = document.getElementById("chatPhotoLabel");
+    const chatWait = document.getElementById("chatWait");
+
+    const openChat = () => {
+      closeDrawer();
+      syncRole();
+      chatBackdrop.classList.add("open");
+      chatInput.focus();
+    };
+    const closeChat = () => chatBackdrop.classList.remove("open");
+
+    document.getElementById("btnOpenChatTop").addEventListener("click", openChat);
+    document.getElementById("btnOpenChatDrawer").addEventListener("click", openChat);
+    document.getElementById("btnCloseChat").addEventListener("click", closeChat);
+    chatBackdrop.addEventListener("click", (e) => { if (e.target === chatBackdrop) closeChat(); });
+
+    chatFile.addEventListener("change", () => {
+      const f = chatFile.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const s = String(r.result || "");
+        photoMime = f.type || "image/jpeg";
+        photoBase64 = s.split(",")[1] || "";
+        chatPhotoLabel.textContent = "Foto siap";
+      };
+      r.readAsDataURL(f);
+    });
+
+    function addBubble(text, isUser) {
+      const div = document.createElement("div");
+      div.className = isUser ? "bubble-user" : "bubble-ai";
+      div.textContent = text;
+      if (!isUser) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "bubble-copy";
+        btn.textContent = "Salin";
+        btn.onclick = async () => {
+          await navigator.clipboard?.writeText(text);
+          showToast("Balasan disalin");
+        };
+        div.appendChild(btn);
+      }
+      chatLog.appendChild(div);
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    async function sendChat() {
+      const msg = chatInput.value.trim();
+      if (!msg && !photoBase64) return;
+
+      addBubble(photoBase64 ? `[Foto] ${msg || "Analisis foto ini"}` : msg, true);
+      chatInput.value = "";
+
       let sec = 0;
-      genBtn.disabled = true;
-      waitBox.classList.add("show");
-      waitText.textContent = `Menunggu hasil AI... (${sec}s)`;
+      chatSend.disabled = true;
+      chatWait.textContent = "Menunggu... 0s";
       clearInterval(waitTimer);
       waitTimer = setInterval(() => {
         sec += 1;
-        waitText.textContent = `Menunggu hasil AI... (${sec}s)`;
+        chatWait.textContent = `Menunggu... ${sec}s`;
       }, 1000);
-    }
-
-    function stopWaiting() {
-      clearInterval(waitTimer);
-      document.getElementById("waitBox").classList.remove("show");
-      document.getElementById("btnGenerate").disabled = false;
-    }
-
-    // Generate
-    document.getElementById("btnGenerate").addEventListener("click", async () => {
-      const style = document.getElementById("aiStyle").value;
-      const note = document.getElementById("aiTopic").value.trim();
-      const out = document.getElementById("aiOutput");
-
-      if (!uploadedPhotoBase64 && !note) {
-        out.textContent = "Upload foto dulu atau tulis catatan konsepnya.";
-        return;
-      }
-
-      startWaiting();
-      out.textContent = "Sedang memproses di server...";
 
       try {
-        const email = getSessionEmail();
-        const topic = [
-          `Gaya: ${style}`,
-          note ? `Catatan user: ${note}` : "Analisis foto yang diupload dan buat prompt siap pakai.",
-          uploadedPhotoBase64 ? "Referensi foto terlampir: jaga identitas wajah/subjek konsisten." : ""
-        ].filter(Boolean).join("\n");
-
         const res = await fetch("/api/generate-prompt", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            topic,
-            email,
-            imageBase64: uploadedPhotoBase64 || null,
-            imageMimeType: uploadedPhotoMime || null
+            email: getEmail(),
+            topic: msg || "Buatkan prompt dari foto ini.",
+            imageBase64: photoBase64 || null,
+            imageMimeType: photoMime || null
           })
         });
-
         const data = await res.json();
-        if (!res.ok) {
-          out.textContent = `Error (${res.status}): ${data.error || "Gagal generate prompt"}`;
-          return;
-        }
-        out.textContent = data.prompt || JSON.stringify(data, null, 2);
-        showToast("Prompt selesai dibuat");
+        addBubble(
+          res.ok ? (data.prompt || JSON.stringify(data)) : `Error ${res.status}: ${data.error || "Gagal"}`,
+          false
+        );
       } catch (err) {
-        out.textContent = `Gagal terhubung ke /api/generate-prompt: ${err.message}`;
+        addBubble(`Gagal koneksi: ${err.message}`, false);
       } finally {
-        stopWaiting();
+        clearInterval(waitTimer);
+        chatWait.textContent = "";
+        chatSend.disabled = false;
+        chatFile.value = "";
+        photoBase64 = "";
+        photoMime = "";
+        chatPhotoLabel.textContent = "+ Foto";
       }
-    });
+    }
 
-    document.getElementById("btnCopyAiResult").addEventListener("click", async () => {
-      const text = document.getElementById("aiOutput").textContent || "";
-      if (!text.trim()) return;
-      await navigator.clipboard?.writeText(text);
-      showToast("Prompt disalin");
-    });
-
-    document.getElementById("btnClearResult").addEventListener("click", () => {
-      document.getElementById("aiOutput").textContent =
-        "Upload foto lalu klik Generate Prompt, tunggu beberapa detik, lalu salin hasilnya.";
-    });
-
-    document.getElementById("btnAccountInfo").addEventListener("click", () => {
-      closeDrawer();
-      showToast(`Akun aktif: ${getSessionEmail()}`);
-    });
+    chatSend.addEventListener("click", sendChat);
+    chatInput.addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
 
     document.getElementById("btnLogout").addEventListener("click", () => {
       localStorage.removeItem("arik_ai_email");
       localStorage.removeItem("user_email");
-      syncRoleUI();
+      syncRole();
       showToast("Sesi lokal dibersihkan");
     });
 
-    syncRoleUI();
+    syncRole();
     renderGrid();
   </script>
 </body>
