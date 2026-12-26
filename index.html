@@ -176,7 +176,7 @@
     }
     .hero-title { font-size: 22px; font-weight: 700; }
 
-    /* Shortcut Icons Row (AI + WhatsApp + Photo to Link + Owner) */
+    /* Shortcut Icons Row */
     .quick-icons {
       display: flex;
       align-items: center;
@@ -196,15 +196,8 @@
       transition: transform 0.15s ease, border-color 0.15s ease;
     }
     .icon-tile:active { transform: scale(0.96); }
-    .icon-tile.ai {
-      background: #0b0d12;
-      color: #f4f4f5;
-    }
-    .icon-tile.wa {
-      background: var(--wa);
-      color: #ffffff;
-      border-color: transparent;
-    }
+    .icon-tile.ai { background: #0b0d12; color: #f4f4f5; }
+    .icon-tile.wa { background: var(--wa); color: #ffffff; border-color: transparent; }
     .icon-tile.owner {
       width: auto;
       height: 68px;
@@ -215,11 +208,7 @@
       font-weight: 700;
       gap: 8px;
     }
-    .icon-tile svg {
-      width: 38px;
-      height: 38px;
-      display: block;
-    }
+    .icon-tile svg { width: 38px; height: 38px; display: block; }
 
     /* Filters */
     .filters {
@@ -345,6 +334,31 @@
       font-size: 12px;
       cursor: pointer;
       flex: 1;
+    }
+
+    /* Fullscreen Login Gate */
+    .gate-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(9, 9, 11, 0.98);
+      backdrop-filter: blur(10px);
+      padding: 18px;
+      align-items: center;
+      justify-content: center;
+    }
+    .gate-backdrop.open { display: flex; }
+    .gate-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
     /* Modals */
@@ -505,10 +519,7 @@
       color: var(--muted);
       flex-wrap: wrap;
     }
-    .chat-row {
-      display: flex;
-      gap: 8px;
-    }
+    .chat-row { display: flex; gap: 8px; }
     .chat-input {
       flex: 1;
       background: var(--panel);
@@ -551,6 +562,45 @@
   </style>
 </head>
 <body>
+  <!-- Halaman / Gate Login Penuh Sebelum Masuk Katalog -->
+  <div id="loginGate" class="gate-backdrop" role="dialog" aria-modal="true" aria-label="Halaman Masuk">
+    <div class="gate-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+        <div>
+          <span class="hero-kicker">ARIK AI • ACCESS GATE</span>
+          <h1 style="font-size:20px;margin-top:2px;">Masuk Dulu</h1>
+          <p style="font-size:12px;color:var(--muted);">Login akun untuk membuka katalog penuh &amp; fitur AI</p>
+        </div>
+        <button id="btnGateGuest" class="icon-btn" type="button" title="Lanjut sebagai Guest">✕</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button id="gateTabLogin" class="btn-light" type="button">Masuk</button>
+        <button id="gateTabRegister" class="btn-dark" type="button">Daftar</button>
+      </div>
+
+      <form id="gateForm" style="display:flex;flex-direction:column;gap:10px;">
+        <div id="gateNameWrap" style="display:none;">
+          <label class="field-label" for="gateName">Nama / Handle</label>
+          <input id="gateName" class="field-input" type="text" placeholder="Contoh: Arik / Riexx" />
+        </div>
+        <div>
+          <label class="field-label" for="gateEmail">Email</label>
+          <input id="gateEmail" class="field-input" type="email" placeholder="arikstor999@gmail.com" required />
+        </div>
+        <div id="gatePassWrap" style="display:none;">
+          <label class="field-label" for="gatePass">Password (opsional untuk lokal)</label>
+          <input id="gatePass" class="field-input" type="password" placeholder="Minimal 6 karakter" />
+        </div>
+        <button id="gateSubmitBtn" class="btn-light" type="submit" style="padding:11px;">Masuk ke Katalog</button>
+      </form>
+
+      <button id="btnContinueGuest" class="btn-dark" type="button" style="padding:10px;">
+        Lanjut sebagai Guest
+      </button>
+    </div>
+  </div>
+
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-group">
@@ -560,9 +610,9 @@
 
       <div class="nav-actions">
         <a class="pill-btn" href="https://whatsapp.com/channel" target="_blank" rel="noopener">Saluran WA</a>
-        <span id="roleBadge" class="badge-admin">ADMIN</span>
-        <button id="btnLogin" class="pill-btn" type="button" style="display:none;">Masuk</button>
-        <button id="btnLogout" class="pill-btn" type="button">Keluar</button>
+        <span id="roleBadge" class="badge-admin">GUEST</span>
+        <button id="btnLogin" class="pill-btn" type="button">Masuk</button>
+        <button id="btnLogout" class="pill-btn" type="button" style="display:none;">Keluar</button>
       </div>
     </div>
   </header>
@@ -577,7 +627,7 @@
       <button id="btnOpenAuthDrawer" class="drawer-item" type="button">Daftar / Masuk Akun</button>
       <button id="btnOpenPhotoLinkDrawer" class="drawer-item" type="button">Photo to Link</button>
       <button id="btnOpenOwnerDrawer" class="drawer-item" type="button">Menu Owner (Tambah Foto dll)</button>
-      <a id="btnDevicesDrawer" class="drawer-item" href="/owner/devices" style="display:none;">Lihat Perangkat</a>
+      <a id="btnDevicesDrawer" class="drawer-item" href="/owner-devices.html" style="display:none;">Lihat Perangkat</a>
       <a class="drawer-item" href="https://whatsapp.com/channel" target="_blank" rel="noopener">Saluran WA</a>
       <button class="drawer-item" type="button" data-filter="all">Semua Prompt</button>
       <button class="drawer-item" type="button" data-filter="cowok">Cowok</button>
@@ -598,7 +648,6 @@
       </div>
     </section>
 
-    <!-- Logo AI, WhatsApp Channel, Photo to Link & Menu Owner -->
     <div class="quick-icons" aria-label="Akses Cepat">
       <button id="btnOpenChatIcon" class="icon-tile ai" type="button" title="Chat AI" aria-label="Chat AI">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -632,40 +681,6 @@
 
     <section id="catalogGrid" class="grid"></section>
   </main>
-
-  <!-- Login / Register Modal -->
-  <div id="loginModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Masuk atau Daftar">
-    <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <h2 id="authModalTitle" style="font-size:17px;">Masuk</h2>
-          <p id="authModalSub" style="font-size:12px;color:var(--muted);">Gunakan email akun untuk masuk kembali</p>
-        </div>
-        <button id="btnCloseLogin" class="icon-btn" type="button">✕</button>
-      </div>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <button id="tabModeLogin" class="btn-light" type="button">Masuk</button>
-        <button id="tabModeRegister" class="btn-dark" type="button">Daftar</button>
-      </div>
-
-      <form id="loginForm" style="display:flex;flex-direction:column;gap:10px;">
-        <div id="registerNameWrap" style="display:none;">
-          <label class="field-label" for="registerName">Nama / Handle</label>
-          <input id="registerName" class="field-input" type="text" placeholder="Contoh: Arik / Riexx" />
-        </div>
-        <div>
-          <label class="field-label" for="loginEmail">Email</label>
-          <input id="loginEmail" class="field-input" type="email" placeholder="arikstor999@gmail.com" required />
-        </div>
-        <div id="registerPassWrap" style="display:none;">
-          <label class="field-label" for="registerPass">Password (opsional untuk lokal)</label>
-          <input id="registerPass" class="field-input" type="password" placeholder="Minimal 6 karakter" />
-        </div>
-        <button id="authSubmitBtn" class="btn-light" type="submit" style="padding:10px;">Masuk Sekarang</button>
-      </form>
-    </div>
-  </div>
 
   <!-- Photo to Link Modal -->
   <div id="photoLinkModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Photo to Link">
@@ -709,7 +724,7 @@
           <p style="font-size:12px;color:var(--muted);">Tambah foto katalog, atur beranda, &amp; sinkronisasi</p>
         </div>
         <div style="display:flex;gap:6px;align-items:center;">
-          <a class="btn-dark" href="/owner/devices" style="padding:8px 11px;font-size:12px;">Lihat Perangkat</a>
+          <a class="btn-dark" href="/owner-devices.html" style="padding:8px 11px;font-size:12px;">Lihat Perangkat</a>
           <button id="btnCloseOwner" class="icon-btn" type="button">✕</button>
         </div>
       </div>
@@ -780,7 +795,7 @@
       <div class="chat-head">
         <div>
           <strong style="font-size:15px;">Chat AI</strong>
-          <div id="chatRoleHint" style="font-size:11px;color:var(--muted);">Mode Admin: tanpa potong kredit</div>
+          <div id="chatRoleHint" style="font-size:11px;color:var(--muted);">Mode Guest</div>
         </div>
         <button id="btnCloseChat" class="icon-btn" type="button">✕</button>
       </div>
@@ -810,13 +825,14 @@
 
   <script>
     const ADMIN_EMAIL = "arikstor999@gmail.com";
-    const SUPABASE_URL = ""; // Opsional: https://prwgrhozkutuxjrhbvgt.supabase.co
-    const SUPABASE_ANON_KEY = ""; // Opsional: anon key Supabase
+    const SUPABASE_URL = "";
+    const SUPABASE_ANON_KEY = "";
 
     const STORAGE_KEY_PROMPTS = "arik_ai_catalog_v1";
     const STORAGE_KEY_INIT = "arik_ai_catalog_initialized_v1";
     const STORAGE_KEY_HERO = "arik_ai_hero_v1";
     const LOGGED_OUT_KEY = "arik_ai_logged_out";
+    const GUEST_MODE_KEY = "arik_ai_guest_mode";
     const USERS_KEY = "arik_ai_users_v1";
     const DEVICE_TRACKED_KEY = "arik_device_tracked_session_v1";
 
@@ -863,12 +879,8 @@
       if (options.faceLock !== false) {
         parts.push("Keep the exact face identity from the reference photo.");
       }
-      if (cleaned) {
-        parts.push(cleaned);
-      }
-      if (options.aspect) {
-        parts.push(`Vertical framing ${options.aspect} ratio.`);
-      }
+      if (cleaned) parts.push(cleaned);
+      if (options.aspect) parts.push(`Vertical framing ${options.aspect} ratio.`);
       parts.push("Natural candid lighting, realistic skin texture, sharp focus, clean iPhone photo style.");
 
       return parts.join(" ").slice(0, 600).trim();
@@ -891,9 +903,7 @@
       try {
         const initialized = localStorage.getItem(STORAGE_KEY_INIT) === "1";
         const raw = localStorage.getItem(STORAGE_KEY_PROMPTS);
-        if (!initialized && raw === null) {
-          return [...DEFAULT_PROMPTS];
-        }
+        if (!initialized && raw === null) return [...DEFAULT_PROMPTS];
         const parsed = raw ? JSON.parse(raw) : [];
         return Array.isArray(parsed) ? parsed : [];
       } catch {
@@ -941,7 +951,7 @@
     let photoMime = "";
     let ownerUploadedImage = "";
     let waitTimer = null;
-    let authMode = "login";
+    let gateMode = "login";
 
     const toastEl = document.getElementById("toast");
     function showToast(msg) {
@@ -956,12 +966,36 @@
       return (
         localStorage.getItem("arik_ai_email") ||
         localStorage.getItem("user_email") ||
-        ADMIN_EMAIL
+        ""
       ).trim().toLowerCase();
     }
 
     function isOwnerSession() {
       return getEmail() === ADMIN_EMAIL;
+    }
+
+    function shouldShowLoginGate() {
+      const email = getEmail();
+      const guestAllowed = sessionStorage.getItem(GUEST_MODE_KEY) === "1";
+      return !email && !guestAllowed;
+    }
+
+    function openLoginGate(mode = "login") {
+      gateMode = mode;
+      const isReg = mode === "register";
+      document.getElementById("gateTabLogin").className = isReg ? "btn-dark" : "btn-light";
+      document.getElementById("gateTabRegister").className = isReg ? "btn-light" : "btn-dark";
+      document.getElementById("gateNameWrap").style.display = isReg ? "block" : "none";
+      document.getElementById("gatePassWrap").style.display = isReg ? "block" : "none";
+      document.getElementById("gateSubmitBtn").textContent = isReg ? "Daftar & Masuk" : "Masuk ke Katalog";
+      document.getElementById("loginGate").classList.add("open");
+    }
+
+    function closeLoginGateAsGuest() {
+      sessionStorage.setItem(GUEST_MODE_KEY, "1");
+      document.getElementById("loginGate").classList.remove("open");
+      syncRole();
+      renderGrid();
     }
 
     function trackDeviceOnce(emailOverride = null) {
@@ -975,9 +1009,7 @@
 
         const email = emailOverride !== null ? emailOverride : (getEmail() || null);
         const sessionSig = `${deviceId}|${location.pathname}|${email || ""}`;
-        if (!emailOverride && sessionStorage.getItem(DEVICE_TRACKED_KEY) === sessionSig) {
-          return;
-        }
+        if (!emailOverride && sessionStorage.getItem(DEVICE_TRACKED_KEY) === sessionSig) return;
         sessionStorage.setItem(DEVICE_TRACKED_KEY, sessionSig);
 
         fetch("/api/track-device", {
@@ -1211,51 +1243,19 @@
       showToast("Item dihapus");
     };
 
-    // Drawer
-    const drawerBackdrop = document.getElementById("drawerBackdrop");
-    const openDrawer = () => drawerBackdrop.classList.add("open");
-    const closeDrawer = () => drawerBackdrop.classList.remove("open");
-    document.getElementById("btnDrawer").addEventListener("click", openDrawer);
-    document.getElementById("btnCloseDrawer").addEventListener("click", closeDrawer);
-    drawerBackdrop.addEventListener("click", (e) => { if (e.target === drawerBackdrop) closeDrawer(); });
+    // Gate events
+    document.getElementById("gateTabLogin").addEventListener("click", () => openLoginGate("login"));
+    document.getElementById("gateTabRegister").addEventListener("click", () => openLoginGate("register"));
+    document.getElementById("btnGateGuest").addEventListener("click", closeLoginGateAsGuest);
+    document.getElementById("btnContinueGuest").addEventListener("click", closeLoginGateAsGuest);
 
-    // Login / Register Modal
-    const loginModal = document.getElementById("loginModal");
-    function setAuthMode(mode) {
-      authMode = mode;
-      const isReg = mode === "register";
-      document.getElementById("authModalTitle").textContent = isReg ? "Daftar Akun" : "Masuk";
-      document.getElementById("authModalSub").textContent = isReg
-        ? "Buat akun baru untuk akses katalog & chat AI"
-        : "Gunakan email akun untuk masuk kembali";
-      document.getElementById("registerNameWrap").style.display = isReg ? "block" : "none";
-      document.getElementById("registerPassWrap").style.display = isReg ? "block" : "none";
-      document.getElementById("authSubmitBtn").textContent = isReg ? "Daftar & Masuk" : "Masuk Sekarang";
-      document.getElementById("tabModeLogin").className = isReg ? "btn-dark" : "btn-light";
-      document.getElementById("tabModeRegister").className = isReg ? "btn-light" : "btn-dark";
-    }
-
-    function openAuthModal(mode = "login") {
-      closeDrawer();
-      setAuthMode(mode);
-      document.getElementById("loginEmail").value = mode === "login" ? ADMIN_EMAIL : "";
-      loginModal.classList.add("open");
-    }
-
-    document.getElementById("btnLogin").addEventListener("click", () => openAuthModal("login"));
-    document.getElementById("btnOpenAuthDrawer").addEventListener("click", () => openAuthModal("register"));
-    document.getElementById("tabModeLogin").addEventListener("click", () => setAuthMode("login"));
-    document.getElementById("tabModeRegister").addEventListener("click", () => setAuthMode("register"));
-    document.getElementById("btnCloseLogin").addEventListener("click", () => loginModal.classList.remove("open"));
-    loginModal.addEventListener("click", (e) => { if (e.target === loginModal) loginModal.classList.remove("open"); });
-
-    document.getElementById("loginForm").addEventListener("submit", (e) => {
+    document.getElementById("gateForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const email = String(document.getElementById("loginEmail").value || "").trim().toLowerCase();
-      const name = String(document.getElementById("registerName")?.value || "").trim();
+      const email = String(document.getElementById("gateEmail").value || "").trim().toLowerCase();
+      const name = String(document.getElementById("gateName")?.value || "").trim();
       if (!email) return;
 
-      if (authMode === "register") {
+      if (gateMode === "register") {
         try {
           const users = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
           users.push({ email, name: name || email.split("@")[0], createdAt: Date.now() });
@@ -1264,18 +1264,28 @@
       }
 
       localStorage.removeItem(LOGGED_OUT_KEY);
+      sessionStorage.removeItem(GUEST_MODE_KEY);
       localStorage.setItem("arik_ai_email", email);
       if (name) localStorage.setItem("arik_ai_name", name);
-      loginModal.classList.remove("open");
+
+      document.getElementById("loginGate").classList.remove("open");
       syncRole();
       renderGrid();
       trackDeviceOnce(email);
-      showToast(authMode === "register" ? `Akun ${email} terdaftar` : `Masuk sebagai ${email}`);
+      showToast(gateMode === "register" ? `Akun ${email} terdaftar` : `Masuk sebagai ${email}`);
     });
 
-    // Logout
+    // Header Login / Drawer Auth
+    document.getElementById("btnLogin").addEventListener("click", () => openLoginGate("login"));
+    document.getElementById("btnOpenAuthDrawer").addEventListener("click", () => {
+      closeDrawer();
+      openLoginGate("register");
+    });
+
+    // Logout -> kembali ke halaman login gate
     document.getElementById("btnLogout").addEventListener("click", () => {
       localStorage.setItem(LOGGED_OUT_KEY, "1");
+      sessionStorage.removeItem(GUEST_MODE_KEY);
       localStorage.removeItem("arik_ai_email");
       localStorage.removeItem("user_email");
       Object.keys(localStorage)
@@ -1283,8 +1293,17 @@
         .forEach((k) => localStorage.removeItem(k));
       syncRole();
       renderGrid();
+      openLoginGate("login");
       showToast("Berhasil keluar");
     });
+
+    // Drawer
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const openDrawer = () => drawerBackdrop.classList.add("open");
+    const closeDrawer = () => drawerBackdrop.classList.remove("open");
+    document.getElementById("btnDrawer").addEventListener("click", openDrawer);
+    document.getElementById("btnCloseDrawer").addEventListener("click", closeDrawer);
+    drawerBackdrop.addEventListener("click", (e) => { if (e.target === drawerBackdrop) closeDrawer(); });
 
     // Photo to Link Modal
     const p2lModal = document.getElementById("photoLinkModal");
@@ -1296,10 +1315,7 @@
 
     function openPhotoLink() {
       closeDrawer();
-      if (!isOwnerSession()) {
-        showToast("Khusus akun Owner/Admin");
-        return;
-      }
+      if (!isOwnerSession()) { showToast("Khusus akun Owner/Admin"); return; }
       p2lModal.classList.add("open");
     }
 
@@ -1324,10 +1340,7 @@
     });
 
     document.getElementById("btnUploadPhotoLink").addEventListener("click", async () => {
-      if (!p2lCompressedDataUrl) {
-        showToast("Pilih foto dulu");
-        return;
-      }
+      if (!p2lCompressedDataUrl) { showToast("Pilih foto dulu"); return; }
       const base64 = p2lCompressedDataUrl.split(",")[1] || "";
       try {
         const res = await fetch("/api/upload-photo", {
@@ -1347,7 +1360,6 @@
           return;
         }
       } catch {}
-
       p2lResult.value = p2lCompressedDataUrl;
       showToast("Fallback link lokal dibuat");
     });
@@ -1378,10 +1390,7 @@
     const ownerModal = document.getElementById("ownerModal");
     function openOwner() {
       closeDrawer();
-      if (!isOwnerSession()) {
-        showToast("Khusus akun Owner/Admin");
-        return;
-      }
+      if (!isOwnerSession()) { showToast("Khusus akun Owner/Admin"); return; }
       renderHero();
       ownerModal.classList.add("open");
     }
@@ -1406,22 +1415,13 @@
     document.getElementById("ownerAddForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!isOwnerSession()) return;
-
       const title = document.getElementById("ownerTitle").value.trim();
       const category = document.getElementById("ownerCategory").value;
       const urlInput = document.getElementById("ownerImageUrl").value.trim();
       const prompt = document.getElementById("ownerPrompt").value.trim();
       const image = urlInput || ownerUploadedImage || DEFAULT_PROMPTS[0].image;
 
-      const newItem = {
-        id: Date.now(),
-        title,
-        category,
-        tag: category.toUpperCase(),
-        image,
-        prompt
-      };
-
+      const newItem = { id: Date.now(), title, category, tag: category.toUpperCase(), image, prompt };
       prompts.unshift(newItem);
       savePromptsLocal(prompts);
       await upsertPromptSupabase(newItem);
@@ -1525,7 +1525,6 @@
     function addAiMediaBubble({ text = "", imageUrl = "" }) {
       const div = document.createElement("div");
       div.className = "bubble-ai";
-
       if (imageUrl) {
         const img = document.createElement("img");
         img.src = imageUrl;
@@ -1533,17 +1532,14 @@
         img.style.cssText = "width:100%;border-radius:10px;display:block;margin-bottom:6px;";
         div.appendChild(img);
       }
-
       if (text) {
         const p = document.createElement("div");
         p.style.whiteSpace = "pre-wrap";
         p.textContent = text;
         div.appendChild(p);
       }
-
       const actions = document.createElement("div");
       actions.className = "bubble-actions";
-
       if (imageUrl) {
         const dl = document.createElement("button");
         dl.type = "button";
@@ -1552,7 +1548,6 @@
         dl.onclick = () => triggerDownload(imageUrl, `arik-ai-${Date.now()}.png`);
         actions.appendChild(dl);
       }
-
       if (text) {
         const btn = document.createElement("button");
         btn.type = "button";
@@ -1563,22 +1558,17 @@
           showToast("Prompt siap paste di CapCut AI");
         };
         actions.appendChild(btn);
-
         const vidBtn = document.createElement("button");
         vidBtn.type = "button";
         vidBtn.className = "bubble-copy";
         vidBtn.textContent = "Prompt Video 9:16";
         vidBtn.onclick = async () => {
-          const vidPrompt = formatForCapCut(
-            `${text}, smooth subtle camera motion, no watermark`,
-            { faceLock: true, aspect: "9:16" }
-          );
+          const vidPrompt = formatForCapCut(`${text}, smooth subtle camera motion, no watermark`, { faceLock: true, aspect: "9:16" });
           await navigator.clipboard?.writeText(vidPrompt);
           showToast("Prompt video disalin");
         };
         actions.appendChild(vidBtn);
       }
-
       if (actions.children.length) div.appendChild(actions);
       chatLog.appendChild(div);
       chatLog.scrollTop = chatLog.scrollHeight;
@@ -1587,10 +1577,8 @@
     async function sendChat() {
       const msg = chatInput.value.trim();
       if (!msg && !photoBase64) return;
-
       addUserBubble(photoBase64 ? `[Foto] ${msg || "Ganti wajah sesuai referensi"}` : msg);
       chatInput.value = "";
-
       let sec = 0;
       chatSend.disabled = true;
       chatWait.textContent = "Menunggu... 0s";
@@ -1611,18 +1599,13 @@
             imageMimeType: photoMime || null
           })
         });
-
         const raw = await res.text();
         let data = {};
         try { data = JSON.parse(raw); } catch { data = { error: raw }; }
-
         if (!res.ok) {
           addAiMediaBubble({ text: `Error ${res.status}: ${data.error || "Gagal"}` });
         } else {
-          addAiMediaBubble({
-            text: data.prompt || data.promp || JSON.stringify(data),
-            imageUrl: data.imageUrl || ""
-          });
+          addAiMediaBubble({ text: data.prompt || data.promp || JSON.stringify(data), imageUrl: data.imageUrl || "" });
         }
       } catch (err) {
         addAiMediaBubble({ text: `Gagal koneksi: ${err.message}` });
@@ -1645,6 +1628,7 @@
     renderGrid();
     syncFromSupabase();
     trackDeviceOnce();
+    if (shouldShowLoginGate()) openLoginGate("login");
   </script>
 </body>
 </html>
