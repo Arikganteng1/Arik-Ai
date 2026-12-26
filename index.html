@@ -14,6 +14,7 @@
       --muted: #a1a1aa;
       --accent: #ffffff;
       --accent-text: #09090b;
+      --wa: #22c55e;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -26,7 +27,7 @@
     }
 
     a { color: inherit; text-decoration: none; }
-    button, input { font: inherit; }
+    button, input, select, textarea { font: inherit; }
 
     /* Header */
     .topbar {
@@ -40,44 +41,45 @@
     .topbar-inner {
       max-width: 1040px;
       margin: 0 auto;
-      padding: 10px 14px;
+      padding: 12px 14px;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 10px;
     }
     .brand-group {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
     .icon-btn {
       background: var(--panel);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
+      border-radius: 12px;
+      padding: 9px 13px;
       cursor: pointer;
     }
     .brand-title {
       font-weight: 700;
-      font-size: 15px;
+      font-size: 18px;
       line-height: 1.15;
     }
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      justify-content: flex-end;
+      gap: 8px;
       flex-wrap: wrap;
+      max-width: 240px;
     }
     .pill-btn {
       background: var(--panel);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
+      border-radius: 14px;
+      padding: 8px 14px;
+      font-size: 13px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -90,14 +92,14 @@
       font-weight: 700;
     }
     .badge-admin {
-      background: #1f2937;
-      color: #e5e7eb;
-      border: 1px solid #374151;
-      border-radius: 999px;
-      padding: 5px 10px;
+      background: #141418;
+      color: #a1a1aa;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 7px 12px;
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
     }
 
     /* Drawer */
@@ -159,12 +161,12 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      filter: contrast(1.06) brightness(0.86);
+      filter: grayscale(1) contrast(1.12) brightness(0.85);
     }
     .hero-overlay {
       position: absolute;
       inset: 0;
-      background: linear-gradient(to top, rgba(9, 9, 11, 0.92), rgba(9, 9, 11, 0.15) 55%, transparent);
+      background: linear-gradient(to top, rgba(9, 9, 11, 0.92), rgba(9, 9, 11, 0.12) 60%, transparent);
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -173,13 +175,59 @@
     }
     .hero-kicker {
       font-size: 11px;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: var(--muted);
+      color: #d4d4d8;
       font-weight: 700;
     }
     .hero-title { font-size: 22px; font-weight: 700; }
 
+    /* Shortcut Icons Row (AI + WhatsApp + Owner) */
+    .quick-icons {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 16px 0 6px;
+      flex-wrap: wrap;
+    }
+    .icon-tile {
+      width: 68px;
+      height: 68px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .icon-tile:active { transform: scale(0.96); }
+    .icon-tile.ai {
+      background: #0b0d12;
+      color: #f4f4f5;
+    }
+    .icon-tile.wa {
+      background: var(--wa);
+      color: #ffffff;
+      border-color: transparent;
+    }
+    .icon-tile.owner {
+      width: auto;
+      height: 68px;
+      padding: 0 16px;
+      background: var(--panel);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      gap: 8px;
+    }
+    .icon-tile svg {
+      width: 38px;
+      height: 38px;
+      display: block;
+    }
+
+    /* Filters */
     .filters {
       display: flex;
       gap: 8px;
@@ -202,6 +250,7 @@
       font-weight: 600;
     }
 
+    /* Grid */
     .grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -256,6 +305,11 @@
       gap: 8px;
       margin-top: auto;
     }
+    .owner-card-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
     .btn-light {
       background: var(--accent);
       color: var(--accent-text);
@@ -275,8 +329,18 @@
       font-size: 13px;
       cursor: pointer;
     }
+    .btn-danger {
+      background: #2a1215;
+      color: #fca5a5;
+      border: 1px solid #7f1d1d;
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+      cursor: pointer;
+      flex: 1;
+    }
 
-    /* Detail Modal */
+    /* Modals */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -293,7 +357,9 @@
     }
     .modal {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow: auto;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -301,6 +367,21 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+    .field-label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
     }
     .result-box {
       background: var(--bg);
@@ -311,13 +392,18 @@
       white-space: pre-wrap;
       min-height: 90px;
     }
+    .divider {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 4px 0;
+    }
 
-    /* Chat AI Drawer/Modal */
+    /* Chat AI Modal */
     .chat-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.8);
+      background: rgba(0, 0, 0, 0.82);
       z-index: 90;
       padding: 12px;
     }
@@ -370,14 +456,18 @@
       max-width: 88%;
       white-space: pre-wrap;
     }
-    .bubble-copy {
-      display: block;
+    .bubble-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
       margin-top: 8px;
+    }
+    .bubble-copy {
       background: #27272a;
       color: var(--text);
       border: 0;
       border-radius: 6px;
-      padding: 4px 10px;
+      padding: 5px 10px;
       font-size: 11px;
       cursor: pointer;
     }
@@ -396,6 +486,15 @@
       gap: 8px;
       font-size: 12px;
       color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .mode-select {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 12px;
     }
     .chat-row {
       display: flex;
@@ -451,7 +550,6 @@
       </div>
 
       <div class="nav-actions">
-        <button id="btnOpenChatTop" class="pill-btn primary" type="button">Chat AI</button>
         <a class="pill-btn" href="https://whatsapp.com/channel" target="_blank" rel="noopener">Saluran WA</a>
         <span id="roleBadge" class="badge-admin">ADMIN</span>
         <button id="btnLogout" class="pill-btn" type="button">Keluar</button>
@@ -466,6 +564,8 @@
         <button id="btnCloseDrawer" class="icon-btn" type="button">✕</button>
       </div>
       <button id="btnOpenChatDrawer" class="drawer-item primary" type="button">Chat AI</button>
+      <button id="btnOpenOwnerDrawer" class="drawer-item" type="button">Menu Owner (Tambah Foto dll)</button>
+      <a class="drawer-item" href="https://whatsapp.com/channel" target="_blank" rel="noopener">Saluran WA</a>
       <button class="drawer-item" type="button" data-filter="all">Semua Prompt</button>
       <button class="drawer-item" type="button" data-filter="cowok">Cowok</button>
       <button class="drawer-item" type="button" data-filter="cewek">Cewek</button>
@@ -475,14 +575,37 @@
   <main class="container">
     <section class="hero">
       <img
+        id="heroImg"
         src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80"
         alt="Dark Fantasy Motion"
       />
       <div class="hero-overlay">
-        <span class="hero-kicker">Featured Preview</span>
-        <h1 class="hero-title">Dark Fantasy Motion</h1>
+        <span id="heroKicker" class="hero-kicker">Featured Preview</span>
+        <h1 id="heroTitle" class="hero-title">Dark Fantasy Motion</h1>
       </div>
     </section>
+
+    <!-- Logo AI, WhatsApp Channel & Menu Owner -->
+    <div class="quick-icons" aria-label="Akses Cepat">
+      <button id="btnOpenChatIcon" class="icon-tile ai" type="button" title="Chat AI" aria-label="Chat AI">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 10a6 6 0 0 0-6 6v1a5 5 0 0 0-2 9 5 5 0 0 0 2 9v1a6 6 0 0 0 6 6" />
+          <path d="M29 10a6 6 0 0 1 6 6v1a5 5 0 0 1 2 9 5 5 0 0 1-2 9v1a6 6 0 0 1-6 6" />
+          <circle cx="24" cy="24" r="7" fill="#0b0d12" />
+          <text x="24" y="26.8" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.5" font-weight="800" font-family="system-ui,sans-serif">AI</text>
+        </svg>
+      </button>
+
+      <a class="icon-tile wa" href="https://whatsapp.com/channel" target="_blank" rel="noopener" title="Saluran WhatsApp" aria-label="Saluran WhatsApp">
+        <svg viewBox="0 0 48 48" fill="currentColor">
+          <path d="M24 6C14.06 6 6 14.06 6 24c0 3.18.83 6.29 2.4 9.03L6 42l9.22-2.36A17.92 17.92 0 0 0 24 42c9.94 0 18-8.06 18-18S33.94 6 24 6zm9.94 25.18c-.42 1.18-2.44 2.26-3.41 2.41-.91.14-2.06.2-3.32-.2-.77-.24-1.75-.57-3.01-1.12-5.3-2.29-8.76-7.63-9.03-7.98-.27-.35-2.16-2.87-2.16-5.48 0-2.61 1.37-3.89 1.85-4.42.49-.53 1.06-.66 1.42-.66.35 0 .71 0 1.02.02.33.01.77-.12 1.2.92.44 1.06 1.5 3.66 1.63 3.93.13.26.22.57.04.92-.18.35-.26.57-.53.88-.26.31-.55.69-.79.93-.26.26-.54.55-.23 1.08.31.53 1.37 2.26 2.95 3.66 2.03 1.81 3.74 2.37 4.27 2.63.53.26.84.22 1.15-.13.31-.35 1.33-1.55 1.68-2.08.35-.53.71-.44 1.2-.26.49.18 3.1 1.46 3.63 1.72.53.26.88.4 1.01.62.13.22.13 1.28-.29 2.46z" />
+        </svg>
+      </a>
+
+      <button id="btnOpenOwnerIcon" class="icon-tile owner" type="button" title="Menu Owner">
+        <span>+ Owner</span>
+      </button>
+    </div>
 
     <div class="filters">
       <button class="filter-btn active" type="button" data-filter="all">Semua</button>
@@ -492,6 +615,65 @@
 
     <section id="catalogGrid" class="grid"></section>
   </main>
+
+  <!-- Owner Modal -->
+  <div id="ownerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Menu Owner">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <h2 style="font-size:17px;">Menu Owner</h2>
+          <p style="font-size:12px;color:var(--muted);">Tambah foto katalog, atur beranda, &amp; reset data lokal</p>
+        </div>
+        <button id="btnCloseOwner" class="icon-btn" type="button">✕</button>
+      </div>
+
+      <form id="ownerAddForm" style="display:flex;flex-direction:column;gap:10px;">
+        <strong style="font-size:14px;">Tambah Item Katalog</strong>
+        <div>
+          <label class="field-label" for="ownerTitle">Judul</label>
+          <input id="ownerTitle" class="field-input" type="text" placeholder="Contoh: Studio Neon Man" required />
+        </div>
+        <div>
+          <label class="field-label" for="ownerCategory">Kategori</label>
+          <select id="ownerCategory" class="field-select">
+            <option value="cowok">Cowok</option>
+            <option value="cewek">Cewek</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="ownerImageFile">Upload Foto (opsional)</label>
+          <input id="ownerImageFile" class="field-input" type="file" accept="image/*" />
+        </div>
+        <div>
+          <label class="field-label" for="ownerImageUrl">Atau URL Foto</label>
+          <input id="ownerImageUrl" class="field-input" type="text" placeholder="https://..." />
+        </div>
+        <div>
+          <label class="field-label" for="ownerPrompt">Prompt</label>
+          <textarea id="ownerPrompt" class="field-textarea" rows="3" placeholder="Isi prompt siap salin..." required></textarea>
+        </div>
+        <button class="btn-light" type="submit" style="padding:10px;">Simpan ke Katalog</button>
+      </form>
+
+      <hr class="divider" />
+
+      <form id="ownerHeroForm" style="display:flex;flex-direction:column;gap:10px;">
+        <strong style="font-size:14px;">Edit Beranda (Featured Preview)</strong>
+        <div>
+          <label class="field-label" for="heroTitleInput">Judul Hero</label>
+          <input id="heroTitleInput" class="field-input" type="text" />
+        </div>
+        <div>
+          <label class="field-label" for="heroImgInput">URL Gambar Hero</label>
+          <input id="heroImgInput" class="field-input" type="text" />
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-light" type="submit" style="flex:1;padding:9px;">Update Beranda</button>
+          <button id="btnResetCatalog" class="btn-dark" type="button" style="padding:9px 12px;">Reset Default</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Detail Prompt Modal -->
   <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true">
@@ -517,7 +699,7 @@
       </div>
 
       <div id="chatLog" class="chat-log">
-        <div class="bubble-ai">Kirim pesan atau upload foto, tunggu balasan AI, lalu klik Salin.</div>
+        <div class="bubble-ai">Upload foto atau ketik ide, tunggu balasan AI, lalu unduh foto atau salin prompt.</div>
       </div>
 
       <div class="chat-foot">
@@ -526,11 +708,15 @@
             <span id="chatPhotoLabel">+ Foto</span>
             <input id="chatFile" type="file" accept="image/*" style="display:none;" />
           </label>
+          <select id="chatMode" class="mode-select" aria-label="Mode output">
+            <option value="image">Generate Foto</option>
+            <option value="prompt">Generate Prompt</option>
+          </select>
           <span id="chatWait"></span>
         </div>
 
         <div class="chat-row">
-          <input id="chatInput" class="chat-input" type="text" placeholder="Ketik pesan..." />
+          <input id="chatInput" class="chat-input" type="text" placeholder="Ketik pesan / ide foto..." />
           <button id="chatSend" class="chat-send" type="button">Kirim</button>
         </div>
       </div>
@@ -541,8 +727,10 @@
 
   <script>
     const ADMIN_EMAIL = "arikstor999@gmail.com";
+    const STORAGE_KEY_PROMPTS = "arik_ai_catalog_v1";
+    const STORAGE_KEY_HERO = "arik_ai_hero_v1";
 
-    const PROMPTS = [
+    const DEFAULT_PROMPTS = [
       {
         id: 1,
         title: "AI COWOK KEREN",
@@ -569,10 +757,42 @@
       }
     ];
 
+    const DEFAULT_HERO = {
+      title: "Dark Fantasy Motion",
+      image: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80"
+    };
+
+    function loadPrompts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_PROMPTS);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_PROMPTS];
+      } catch {
+        return [...DEFAULT_PROMPTS];
+      }
+    }
+
+    function savePrompts(list) {
+      localStorage.setItem(STORAGE_KEY_PROMPTS, JSON.stringify(list));
+    }
+
+    function loadHero() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_HERO);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return parsed?.title && parsed?.image ? parsed : { ...DEFAULT_HERO };
+      } catch {
+        return { ...DEFAULT_HERO };
+      }
+    }
+
+    let prompts = loadPrompts();
+    let heroData = loadHero();
     let currentFilter = "all";
     let activeDetailPrompt = "";
     let photoBase64 = "";
     let photoMime = "";
+    let ownerUploadedImage = "";
     let waitTimer = null;
 
     const toastEl = document.getElementById("toast");
@@ -591,6 +811,10 @@
       ).trim().toLowerCase();
     }
 
+    function isOwnerSession() {
+      return getEmail() === ADMIN_EMAIL;
+    }
+
     function syncRole() {
       const email = getEmail();
       const isAdmin = email === ADMIN_EMAIL;
@@ -598,13 +822,49 @@
       document.getElementById("chatRoleHint").textContent = isAdmin
         ? "Mode Admin: tanpa potong kredit"
         : `Akun User (${email}): memakai kredit AI`;
+      document.getElementById("btnOpenOwnerIcon").style.display = isAdmin ? "inline-flex" : "none";
+      document.getElementById("btnOpenOwnerDrawer").style.display = isAdmin ? "block" : "none";
+    }
+
+    function renderHero() {
+      document.getElementById("heroTitle").textContent = heroData.title;
+      document.getElementById("heroImg").src = heroData.image;
+      document.getElementById("heroImg").alt = heroData.title;
+      document.getElementById("heroTitleInput").value = heroData.title;
+      document.getElementById("heroImgInput").value = heroData.image;
+    }
+
+    function triggerDownload(dataUrl, filename = "arik-ai-result.png") {
+      try {
+        const [meta, b64] = dataUrl.split(",");
+        const mime = (meta.match(/data:(.*?);base64/) || [])[1] || "image/png";
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+
+        const blob = new Blob([bytes], { type: mime });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showToast("Mengunduh foto...");
+      } catch {
+        window.open(dataUrl, "_blank", "noopener");
+      }
     }
 
     function renderGrid() {
       const grid = document.getElementById("catalogGrid");
+      const owner = isOwnerSession();
       const items = currentFilter === "all"
-        ? PROMPTS
-        : PROMPTS.filter((p) => p.category === currentFilter);
+        ? prompts
+        : prompts.filter((p) => p.category === currentFilter);
 
       grid.innerHTML = items.map((item) => `
         <article class="card">
@@ -618,25 +878,49 @@
               <button class="btn-light" type="button" onclick="copyPromptById(${item.id})">Salin</button>
               <button class="btn-dark" type="button" onclick="openDetailById(${item.id})">Lihat</button>
             </div>
+            ${owner ? `
+              <div class="owner-card-actions">
+                <button class="btn-dark" type="button" style="flex:1;padding:6px 9px;font-size:12px;" onclick="setHeroFromItem(${item.id})">Jadikan Hero</button>
+                <button class="btn-danger" type="button" onclick="deletePromptById(${item.id})">Hapus</button>
+              </div>
+            ` : ""}
           </div>
         </article>
       `).join("");
     }
 
     window.copyPromptById = async (id) => {
-      const item = PROMPTS.find((p) => p.id === id);
+      const item = prompts.find((p) => p.id === id);
       if (!item) return;
       await navigator.clipboard?.writeText(item.prompt);
       showToast("Prompt disalin");
     };
 
     window.openDetailById = (id) => {
-      const item = PROMPTS.find((p) => p.id === id);
+      const item = prompts.find((p) => p.id === id);
       if (!item) return;
       activeDetailPrompt = item.prompt;
       document.getElementById("detailTitle").textContent = item.title;
       document.getElementById("detailPromptText").textContent = item.prompt;
       document.getElementById("detailModal").classList.add("open");
+    };
+
+    window.setHeroFromItem = (id) => {
+      if (!isOwnerSession()) return;
+      const item = prompts.find((p) => p.id === id);
+      if (!item) return;
+      heroData = { title: item.title, image: item.image };
+      localStorage.setItem(STORAGE_KEY_HERO, JSON.stringify(heroData));
+      renderHero();
+      showToast("Beranda diperbarui");
+    };
+
+    window.deletePromptById = (id) => {
+      if (!isOwnerSession()) return;
+      prompts = prompts.filter((p) => p.id !== id);
+      savePrompts(prompts);
+      renderGrid();
+      showToast("Item dihapus");
     };
 
     // Drawer
@@ -646,6 +930,80 @@
     document.getElementById("btnDrawer").addEventListener("click", openDrawer);
     document.getElementById("btnCloseDrawer").addEventListener("click", closeDrawer);
     drawerBackdrop.addEventListener("click", (e) => { if (e.target === drawerBackdrop) closeDrawer(); });
+
+    // Owner Modal
+    const ownerModal = document.getElementById("ownerModal");
+    const openOwner = () => {
+      closeDrawer();
+      if (!isOwnerSession()) {
+        showToast("Khusus akun Owner/Admin");
+        return;
+      }
+      renderHero();
+      ownerModal.classList.add("open");
+    };
+    const closeOwner = () => ownerModal.classList.remove("open");
+    document.getElementById("btnOpenOwnerIcon").addEventListener("click", openOwner);
+    document.getElementById("btnOpenOwnerDrawer").addEventListener("click", openOwner);
+    document.getElementById("btnCloseOwner").addEventListener("click", closeOwner);
+    ownerModal.addEventListener("click", (e) => { if (e.target === ownerModal) closeOwner(); });
+
+    document.getElementById("ownerImageFile").addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { ownerUploadedImage = String(r.result || ""); };
+      r.readAsDataURL(f);
+    });
+
+    document.getElementById("ownerAddForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!isOwnerSession()) return;
+
+      const title = document.getElementById("ownerTitle").value.trim();
+      const category = document.getElementById("ownerCategory").value;
+      const urlInput = document.getElementById("ownerImageUrl").value.trim();
+      const prompt = document.getElementById("ownerPrompt").value.trim();
+      const image = ownerUploadedImage || urlInput || DEFAULT_PROMPTS[0].image;
+
+      prompts.unshift({
+        id: Date.now(),
+        title,
+        category,
+        tag: category.toUpperCase(),
+        image,
+        prompt
+      });
+      savePrompts(prompts);
+      renderGrid();
+      e.target.reset();
+      ownerUploadedImage = "";
+      closeOwner();
+      showToast("Foto & prompt ditambahkan");
+    });
+
+    document.getElementById("ownerHeroForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!isOwnerSession()) return;
+      const title = document.getElementById("heroTitleInput").value.trim() || DEFAULT_HERO.title;
+      const image = document.getElementById("heroImgInput").value.trim() || DEFAULT_HERO.image;
+      heroData = { title, image };
+      localStorage.setItem(STORAGE_KEY_HERO, JSON.stringify(heroData));
+      renderHero();
+      closeOwner();
+      showToast("Beranda disimpan");
+    });
+
+    document.getElementById("btnResetCatalog").addEventListener("click", () => {
+      if (!isOwnerSession()) return;
+      prompts = [...DEFAULT_PROMPTS];
+      heroData = { ...DEFAULT_HERO };
+      localStorage.removeItem(STORAGE_KEY_PROMPTS);
+      localStorage.removeItem(STORAGE_KEY_HERO);
+      renderHero();
+      renderGrid();
+      showToast("Katalog & beranda direset");
+    });
 
     // Detail modal
     const detailModal = document.getElementById("detailModal");
@@ -675,6 +1033,7 @@
     const chatSend = document.getElementById("chatSend");
     const chatFile = document.getElementById("chatFile");
     const chatPhotoLabel = document.getElementById("chatPhotoLabel");
+    const chatMode = document.getElementById("chatMode");
     const chatWait = document.getElementById("chatWait");
 
     const openChat = () => {
@@ -685,7 +1044,7 @@
     };
     const closeChat = () => chatBackdrop.classList.remove("open");
 
-    document.getElementById("btnOpenChatTop").addEventListener("click", openChat);
+    document.getElementById("btnOpenChatIcon").addEventListener("click", openChat);
     document.getElementById("btnOpenChatDrawer").addEventListener("click", openChat);
     document.getElementById("btnCloseChat").addEventListener("click", closeChat);
     chatBackdrop.addEventListener("click", (e) => { if (e.target === chatBackdrop) closeChat(); });
@@ -703,11 +1062,46 @@
       r.readAsDataURL(f);
     });
 
-    function addBubble(text, isUser) {
+    function addUserBubble(text) {
       const div = document.createElement("div");
-      div.className = isUser ? "bubble-user" : "bubble-ai";
+      div.className = "bubble-user";
       div.textContent = text;
-      if (!isUser) {
+      chatLog.appendChild(div);
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    function addAiMediaBubble({ text = "", imageUrl = "" }) {
+      const div = document.createElement("div");
+      div.className = "bubble-ai";
+
+      if (imageUrl) {
+        const img = document.createElement("img");
+        img.src = imageUrl;
+        img.alt = "Hasil AI";
+        img.style.cssText = "width:100%;border-radius:10px;display:block;margin-bottom:6px;";
+        div.appendChild(img);
+      }
+
+      if (text) {
+        const p = document.createElement("div");
+        p.style.whiteSpace = "pre-wrap";
+        p.textContent = text;
+        div.appendChild(p);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "bubble-actions";
+
+      if (imageUrl) {
+        const dl = document.createElement("button");
+        dl.type = "button";
+        dl.className = "bubble-copy";
+        dl.textContent = "Unduh Foto";
+        dl.onclick = () => triggerDownload(imageUrl, `arik-ai-${Date.now()}.png`);
+        actions.appendChild(dl);
+      }
+
+      if (text) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "bubble-copy";
@@ -716,8 +1110,10 @@
           await navigator.clipboard?.writeText(text);
           showToast("Balasan disalin");
         };
-        div.appendChild(btn);
+        actions.appendChild(btn);
       }
+
+      if (actions.children.length) div.appendChild(actions);
       chatLog.appendChild(div);
       chatLog.scrollTop = chatLog.scrollHeight;
     }
@@ -726,7 +1122,8 @@
       const msg = chatInput.value.trim();
       if (!msg && !photoBase64) return;
 
-      addBubble(photoBase64 ? `[Foto] ${msg || "Analisis foto ini"}` : msg, true);
+      const mode = chatMode.value;
+      addUserBubble(photoBase64 ? `[Foto] ${msg || "Analisis foto ini"}` : msg);
       chatInput.value = "";
 
       let sec = 0;
@@ -739,23 +1136,40 @@
       }, 1000);
 
       try {
-        const res = await fetch("/api/generate-prompt", {
+        const endpoint = mode === "image" ? "/api/generate-image" : "/api/generate-prompt";
+        const payload = mode === "image"
+          ? {
+              email: getEmail(),
+              prompt: msg || "Buatkan hasil foto sesuai referensi.",
+              imageBase64: photoBase64 || null,
+              imageMimeType: photoMime || null
+            }
+          : {
+              email: getEmail(),
+              topic: msg || "Buatkan prompt dari foto ini.",
+              imageBase64: photoBase64 || null,
+              imageMimeType: photoMime || null
+            };
+
+        const res = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email: getEmail(),
-            topic: msg || "Buatkan prompt dari foto ini.",
-            imageBase64: photoBase64 || null,
-            imageMimeType: photoMime || null
-          })
+          body: JSON.stringify(payload)
         });
-        const data = await res.json();
-        addBubble(
-          res.ok ? (data.prompt || JSON.stringify(data)) : `Error ${res.status}: ${data.error || "Gagal"}`,
-          false
-        );
+
+        const raw = await res.text();
+        let data = {};
+        try { data = JSON.parse(raw); } catch { data = { error: raw }; }
+
+        if (!res.ok) {
+          addAiMediaBubble({ text: `Error ${res.status}: ${data.error || "Gagal"}` });
+        } else if (mode === "image") {
+          addAiMediaBubble({ text: data.text || "", imageUrl: data.imageUrl || "" });
+        } else {
+          addAiMediaBubble({ text: data.prompt || data.promp || JSON.stringify(data) });
+        }
       } catch (err) {
-        addBubble(`Gagal koneksi: ${err.message}`, false);
+        addAiMediaBubble({ text: `Gagal koneksi: ${err.message}` });
       } finally {
         clearInterval(waitTimer);
         chatWait.textContent = "";
@@ -774,10 +1188,12 @@
       localStorage.removeItem("arik_ai_email");
       localStorage.removeItem("user_email");
       syncRole();
+      renderGrid();
       showToast("Sesi lokal dibersihkan");
     });
 
     syncRole();
+    renderHero();
     renderGrid();
   </script>
 </body>
