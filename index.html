@@ -644,6 +644,7 @@
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn-light" type="submit" style="flex:1;padding:9px;">Update Beranda</button>
+          <button id="btnSyncLocalServer" class="btn-dark" type="button" style="padding:9px 12px;">Sync Lokal → Server</button>
           <button id="btnResetCatalog" class="btn-dark" type="button" style="padding:9px 12px;">Reset Default</button>
         </div>
       </form>
@@ -695,8 +696,8 @@
 
   <script>
     const ADMIN_EMAIL = "arikstor999@gmail.com";
-    const SUPABASE_URL = ""; // Isi URL proyek Supabase kamu (https://xxxx.supabase.co)
-    const SUPABASE_ANON_KEY = ""; // Isi anon key Supabase kamu
+    const SUPABASE_URL = "https://prwgrhozkutuxjrhbvgt.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_U9R7ZAXuCkD8ENcJ48_zyA_YsUgy5n5";
 
     const STORAGE_KEY_PROMPTS = "arik_ai_catalog_v1";
     const STORAGE_KEY_INIT = "arik_ai_catalog_initialized_v1";
@@ -858,7 +859,8 @@
             const canvas = document.createElement("canvas");
             canvas.width = Math.max(1, Math.round(img.width * scale));
             canvas.height = Math.max(1, Math.round(img.height * scale));
-            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
             const isPng = file.type === "image/png";
             resolve({
               mime: isPng ? "image/png" : "image/jpeg",
@@ -920,35 +922,44 @@
     }
 
     async function upsertPromptSupabase(item) {
-      if (!hasSupabaseRest()) return;
+      if (!hasSupabaseRest()) return false;
       try {
         const headers = await sbHeaders();
-        await fetch(`${SUPABASE_URL}/rest/v1/catalog_prompts`, {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/catalog_prompts`, {
           method: "POST",
           headers: { ...headers, "Prefer": "resolution=merge-duplicates" },
           body: JSON.stringify(item)
         });
-      } catch {}
+        return res.ok;
+      } catch {
+        return false;
+      }
     }
 
     async function deletePromptSupabase(id) {
-      if (!hasSupabaseRest()) return;
+      if (!hasSupabaseRest()) return false;
       try {
         const headers = await sbHeaders();
-        await fetch(`${SUPABASE_URL}/rest/v1/catalog_prompts?id=eq.${encodeURIComponent(id)}`, { method: "DELETE", headers });
-      } catch {}
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/catalog_prompts?id=eq.${encodeURIComponent(id)}`, { method: "DELETE", headers });
+        return res.ok;
+      } catch {
+        return false;
+      }
     }
 
     async function saveHeroSupabase(hero) {
-      if (!hasSupabaseRest()) return;
+      if (!hasSupabaseRest()) return false;
       try {
         const headers = await sbHeaders();
-        await fetch(`${SUPABASE_URL}/rest/v1/site_hero?id=eq.1`, {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/site_hero?id=eq.1`, {
           method: "PATCH",
           headers,
           body: JSON.stringify({ title: hero.title, image: hero.image })
         });
-      } catch {}
+        return res.ok;
+      } catch {
+        return false;
+      }
     }
 
     function renderGrid() {
@@ -1004,8 +1015,8 @@
       if (!item) return;
       heroData = { title: item.title, image: item.image };
       saveHeroSafe(heroData);
-      await saveHeroSupabase(heroData);
-      showToast("Beranda diperbarui");
+      const ok = await saveHeroSupabase(heroData);
+      showToast(ok ? "Beranda tersimpan di server" : "Beranda tersimpan lokal");
     };
 
     window.deletePromptById = async (id) => {
@@ -1190,12 +1201,12 @@
       const newItem = { id: Date.now(), title, category, tag: category.toUpperCase(), image, prompt };
       prompts.unshift(newItem);
       savePromptsLocal(prompts);
-      await upsertPromptSupabase(newItem);
+      const ok = await upsertPromptSupabase(newItem);
       renderGrid();
       e.target.reset();
       ownerUploadedImage = "";
       closeOwner();
-      showToast("Foto & prompt ditambahkan");
+      showToast(ok ? "Tersimpan di server & lokal" : "Tersimpan lokal (cek RLS Supabase)");
     });
 
     document.getElementById("ownerHeroForm").addEventListener("submit", async (e) => {
@@ -1205,9 +1216,20 @@
       const image = document.getElementById("heroImgInput").value.trim() || DEFAULT_HERO.image;
       heroData = { title, image };
       saveHeroSafe(heroData);
-      await saveHeroSupabase(heroData);
+      const ok = await saveHeroSupabase(heroData);
       closeOwner();
-      showToast("Beranda disimpan");
+      showToast(ok ? "Beranda tersimpan di server" : "Beranda tersimpan lokal");
+    });
+
+    document.getElementById("btnSyncLocalServer").addEventListener("click", async () => {
+      if (!isOwnerSession()) return;
+      let synced = 0;
+      for (const item of prompts) {
+        const ok = await upsertPromptSupabase(item);
+        if (ok) synced += 1;
+      }
+      await saveHeroSupabase(heroData);
+      showToast(`Sync selesai: ${synced}/${prompts.length} item`);
     });
 
     document.getElementById("btnResetCatalog").addEventListener("click", () => {
